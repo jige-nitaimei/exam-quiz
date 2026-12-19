@@ -10,6 +10,7 @@
   <script defer src="./assets/katex/katex.min.js"></script>
   <script defer src="./assets/katex/contrib/auto-render.min.js"></script>
   <script defer src="./data/questions.js"></script>
+  <script defer src="./data/questions-v7.js"></script>
   <script defer src="./data/formulas.js"></script>
   <script defer src="./data/graph.js"></script>
   <script defer src="./data/seed.js"></script>
@@ -20,7 +21,7 @@
 <body>
 <div class="crt" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v6.0</span></div>
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v7.0</span></div>
   <div class="topmeta">
     <span id="topStreak" class="badge">STREAK --</span>
     <span id="topAcc" class="badge">ACC --</span>
@@ -68,7 +69,7 @@
   <section id="view-practice" class="view">
     <div id="practiceSetup">
       <div class="panel">
-        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v6.0</span></div>
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v7.0</span></div>
         <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
           <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
         </div></div>
@@ -92,6 +93,7 @@
         <div class="session-tools">
           <span id="sessionTimer" class="timer" hidden></span>
           <button class="mini" id="btnVisualHint">[图解]</button>
+          <button class="mini" id="btnInlineHint">[边看图]</button>
           <button class="mini" id="btnHint">[线索]</button>
           <button class="mini" id="btnStar">[☆ 收藏]</button>
           <button class="mini" id="btnFormulaDrawer">[公式]</button>
@@ -99,6 +101,12 @@
       </div>
       <div class="progress"><div id="sessionBar"></div></div>
       <div class="qcard panel" id="questionCard"></div>
+      <div id="inlineHint" class="panel inline-hint" hidden>
+        <div class="inline-head"><span>&gt; INLINE//VISUAL</span><span><button class="mini" id="inlineSimilar">[同型小题]</button> <button class="mini" id="inlineClose">[收起]</button></span></div>
+        <canvas id="inlineCanvas" width="640" height="420" aria-label="内联图解"></canvas>
+        <div class="hint-controls" id="inlineControls"></div>
+        <div class="hint-text" id="inlineText"></div>
+      </div>
       <div class="qactions">
         <button id="btnSubmit" class="btn primary">[ 提交答案 ]</button>
         <button id="btnNext" class="btn primary" hidden>[ 下一题 → ]</button>
@@ -179,7 +187,7 @@
       <div class="worked-formula" id="workedFormula"></div>
       <div class="worked-actions"><button class="btn" id="workedPractice">[ 图解做一道同型小题 ]</button></div>
     </div>
-    <div class="panel small dim">这里不是背答案：每一幕都对应一张图，把“奇点在哪里、围道怎么走、为什么可以套这个定理、结果为什么长这样”拆开看。带滑块的题可以拖动，观察奇点进出围道、边界点移动时像点怎么变。目前整理了 12 类高频大题，覆盖复变 9 章的核心题型；点“图解做一道同型小题”可以立刻进入对应章节的练习。如果你有老师给的往年卷/真题，发我，我可以按原题继续追加分幕。</div>
+    <div class="panel small dim">这里不是背答案：每一幕都对应一张图，把“奇点在哪里、围道怎么走、为什么可以套这个定理、结果为什么长这样”拆开看。带滑块的题可以拖动，观察奇点进出围道、边界点移动时像点怎么变。目前整理了 20 类高频大题，覆盖复变 9 章的核心题型；点“图解做一道同型小题”可以立刻进入对应章节的练习。如果你有老师给的往年卷/真题，发我，我可以按原题继续追加分幕。</div>
   </section>
 
   <!-- FORMULA -->
@@ -209,7 +217,7 @@
   <!-- STATS -->
   <section id="view-stats" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v6.0</span></div>
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v7.0</span></div>
       <div class="stat-grid" id="statsCards"></div>
       <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
         <button class="btn" id="btnExport">[ 导出进度 ]</button>
@@ -236,7 +244,7 @@
     <div class="hint-stage"><canvas id="hintCanvas" width="640" height="420" aria-label="本题图解提示"></canvas></div>
     <div class="hint-controls" id="hintControls"></div>
     <div class="hint-text" id="hintText"></div>
-    <div class="hint-actions"><button class="btn" id="hintWorked" hidden>[ 看本章大题分幕 ]</button></div>
+    <div class="hint-actions"><button class="btn" id="hintSimilar">[ 换一道同章小题 ]</button><button class="btn" id="hintWorked" hidden>[ 看本章大题分幕 ]</button></div>
   </div>
 </div>
 <!-- formula drawer modal -->
