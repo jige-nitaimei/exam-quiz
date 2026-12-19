@@ -88,8 +88,9 @@ function toast(msg){
 }
 function rec(id){ return state.records[id]; }
 function isWrong(id){ var r = state.records[id]; return !!(r && r.last === 'wrong'); }
-function isDue(id){ var r = state.records[id]; return !!(r && r.last === 'wrong' && r.dueAt && r.dueAt <= Date.now()); }
-function isMastered(id){ var r = state.records[id]; return !!(r && r.last === 'right' && (r.r || 0) >= 2); }
+function isDue(id){ var r = state.records[id]; if (!r) return false; var due = !!(r.dueAt && r.dueAt <= Date.now()); return !!(due && (r.last === 'wrong' || r.fragile)); }
+function isMastered(id){ var r = state.records[id]; return !!(r && r.last === 'right' && !r.fragile && (r.r || 0) >= 2); }
+function isShaky(id){ var r = state.records[id]; return !!(r && r.last === 'right' && r.fragile); }
 function isFav(id){ return !!(state.favorites && state.favorites[id]); }
 function toggleFav(id){ if (!state.favorites) state.favorites = {}; if (state.favorites[id]) delete state.favorites[id]; else state.favorites[id] = true; save(); }
 function chapterHint(q){ return CHAPTER_HINTS[q.course + '-' + q.ch] || '回到本章核心定义/公式。'; }
@@ -113,12 +114,12 @@ function streakDays(){
 function recordAnswer(q, correct){
   var now = Date.now();
   var r = state.records[q.id];
-  if (!r) r = state.records[q.id] = {firstAt: now, r: 0, w: 0, streak: 0, last: null, dueAt: null};
+  if (!r) r = state.records[q.id] = {firstAt: now, r: 0, w: 0, streak: 0, last: null, dueAt: null, fragile: false};
   r.lastAt = now;
   if (correct) {
     r.r = (r.r || 0) + 1; r.streak = (r.streak || 0) + 1; r.last = 'right'; r.dueAt = null;
   } else {
-    r.w = (r.w || 0) + 1; r.streak = 0; r.last = 'wrong'; r.dueAt = now + 2 * DAY;
+    r.w = (r.w || 0) + 1; r.streak = 0; r.last = 'wrong'; r.dueAt = now + 2 * DAY; r.fragile = false;
   }
   state.stats.answered = (state.stats.answered || 0) + 1;
   if (correct) state.stats.correct = (state.stats.correct || 0) + 1;
@@ -126,6 +127,22 @@ function recordAnswer(q, correct){
   state.stats.days = state.stats.days || {};
   state.stats.days[k] = (state.stats.days[k] || 0) + 1;
   save();
+}
+function setConfidence(solid){
+  if (!session) return;
+  var q = session.queue[session.idx];
+  var r = state.records[q.id]; if (!r) return;
+  if (solid) {
+    r.fragile = false; r.dueAt = null;
+  } else {
+    r.fragile = true; r.dueAt = Date.now() + DAY; r.streak = 0;
+    state.stats.shaky = (state.stats.shaky || 0) + 1;
+  }
+  save();
+  var solidBtn = $('#confSolid'), shakyBtn = $('#confShaky');
+  if (solidBtn) solidBtn.disabled = true; if (shakyBtn) shakyBtn.disabled = true;
+  var st = $('#confState');
+  if (st) st.textContent = solid ? '已记：这题真会。' : '已加入半熟：1 天后自动混入复习。';
 }
 function qById(id){ for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i]; return null; }
 function chapterQuestions(course, ch){
@@ -190,18 +207,26 @@ function renderHome(){
   var master = BANK.filter(function(q){ return isMastered(q.id); }).length;
   var wrong = BANK.filter(function(q){ return isWrong(q.id); }).length;
   var due = BANK.filter(function(q){ return isDue(q.id); }).length;
+  var shaky = BANK.filter(function(q){ return isShaky(q.id); }).length;
   var acc = state.stats.answered ? Math.round(state.stats.correct / state.stats.answered * 100) : 0;
   $('#homeStats').innerHTML =
     '<div class="stat"><div class="k">题库总量</div><div class="v">' + BANK.length + '<small>题</small></div></div>' +
     '<div class="stat"><div class="k">已练 / 已掌握</div><div class="v">' + seen + '<small>/ ' + master + '</small></div></div>' +
     '<div class="stat"><div class="k">总正确率</div><div class="v">' + (state.stats.answered ? acc : '--') + '<small>%</small></div></div>' +
-    '<div class="stat"><div class="k">错题 / 到期</div><div class="v">' + wrong + '<small>/ ' + due + '</small></div></div>';
+    '<div class="stat"><div class="k">错题 / 到期</div><div class="v">' + wrong + '<small>/ ' + due + '</small></div></div>' +
+    '<div class="stat"><div class="k">半熟 / 需回看</div><div class="v">' + shaky + '<small>题</small></div></div>';
   var duePanel = $('#duePanel');
   if (due > 0) {
-    duePanel.innerHTML = '<div class="panel-head"><span>&gt; SMART//REVIEW</span><span class="bad">' + due + ' DUE</span></div><div class="small">有 <b class="bad">' + due + '</b> 道错题已到期。智能模式会把它们混进新题里再考，直到做对为止。</div><div class="wrong-actions"><button class="btn primary" id="btnDueNow">[ 立即重练到期错题 ]</button></div>';
-    $('#btnDueNow').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'wrong', title:'到期错题重练'}); });
+    var dueWrong = BANK.filter(function(q){ return isWrong(q.id) && isDue(q.id); }).length;
+    duePanel.innerHTML = '<div class="panel-head"><span>&gt; SMART//REVIEW</span><span class="bad">' + due + ' DUE</span></div><div class="small">有 <b class="bad">' + due + '</b> 道到期复习题（错题 ' + dueWrong + ' / 半熟 ' + (due - dueWrong) + '）。智能模式会把它们混进新题里再考。</div><div class="wrong-actions"><button class="btn primary" id="btnDueNow">[ 立即重练到期 ]</button></div>';
+    $('#btnDueNow').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'due', title:'到期复习'}); });
   } else {
-    duePanel.innerHTML = '<div class="panel-head"><span>&gt; SMART//REVIEW</span><span class="ok">CLEAR</span></div><div class="small dim">暂无到期错题。答错的题会在 2 天后自动混入新题；做对即移出错题本。</div>';
+    if (shaky > 0) {
+      duePanel.innerHTML = '<div class="panel-head"><span>&gt; SMART//REVIEW</span><span class="ok">CLEAR</span></div><div class="small">暂无到期题。你有 <b class="yellow">' + shaky + '</b> 道标记为半熟，可在 1 天后自动混入复习，也可现在单独重练。</div><div class="wrong-actions"><button class="btn" id="btnShakyNow">[ 立即重练半熟 ]</button></div>';
+      $('#btnShakyNow').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'shaky', title:'半熟重练'}); });
+    } else {
+      duePanel.innerHTML = '<div class="panel-head"><span>&gt; SMART//REVIEW</span><span class="ok">CLEAR</span></div><div class="small dim">暂无到期题。答错会在 2 天后自动混入新题；选对但标记半熟的题会在 1 天后混入。</div>';
+    }
   }
   var h = '';
   ['complex','mech'].forEach(function(course){
@@ -255,7 +280,8 @@ function renderSetup(){
   var pool = filterPool(setup);
   var due = pool.filter(function(q){ return isDue(q.id); }).length;
   var unseen = pool.filter(function(q){ return !state.records[q.id]; }).length;
-  $('#setupInfo').textContent = '匹配 ' + pool.length + ' 题 · 未练 ' + unseen + ' · 到期错题 ' + due + ' · 模式：' + (setup.mode === 'smart' ? '智能（混入到期错题）' : setup.mode === 'random' ? '随机 20 题' : setup.mode === 'favorite' ? '收藏题' : '限时模拟 30 分钟');
+  var modeLabel = setup.mode === 'smart' ? '智能（混入到期错题/半熟）' : setup.mode === 'random' ? '随机 20 题' : setup.mode === 'favorite' ? '收藏题' : setup.mode === 'shaky' ? '半熟重练' : setup.mode === 'due' ? '到期复习' : '限时模拟 30 分钟';
+  $('#setupInfo').textContent = '匹配 ' + pool.length + ' 题 · 未练 ' + unseen + ' · 到期复习 ' + due + ' · 模式：' + modeLabel;
 }
 function applySetup(key, value, rebuild){
   setup[key] = value;
@@ -274,6 +300,18 @@ function buildQueue(cfg){
     var q2 = shuffle(pool.slice()).slice(0, 30);
     return {queue:q2, due:0, dueIds:[], config:cfg};
   }
+  if (mode === 'due') {
+    var dueAll = pool.filter(function(x){ return isDue(x.id); });
+    dueAll.sort(function(a,b){ var ra=state.records[a.id]||{}, rb=state.records[b.id]||{}; return (ra.dueAt||0)-(rb.dueAt||0); });
+    if (dueAll.length > 30) dueAll = dueAll.slice(0, 30);
+    return {queue:dueAll, due:dueAll.length, dueIds:dueAll.map(function(x){ return x.id; }), config:cfg};
+  }
+  if (mode === 'shaky') {
+    var shaky = pool.filter(function(x){ return isShaky(x.id); });
+    shaky.sort(function(a,b){ var ra=state.records[a.id]||{}, rb=state.records[b.id]||{}; return (ra.dueAt||0)-(rb.dueAt||0); });
+    if (shaky.length > 30) shaky = shaky.slice(0, 30);
+    return {queue:shaky, due:0, dueIds:[], config:cfg};
+  }
   if (mode === 'wrong') {
     var wrong = pool.filter(function(x){ return isWrong(x.id); });
     wrong.sort(function(a,b){ var ra=state.records[a.id]||{}, rb=state.records[b.id]||{}; return (ra.dueAt||0)-(rb.dueAt||0); });
@@ -290,7 +328,7 @@ function buildQueue(cfg){
   due.sort(function(a,b){ var ra=state.records[a.id]||{}, rb=state.records[b.id]||{}; return (ra.dueAt||0)-(rb.dueAt||0); });
   if (due.length > 20) due = due.slice(0, 20);
   var unseen = pool.filter(function(x){ return !state.records[x.id]; });
-  var seenOk = pool.filter(function(x){ var r=state.records[x.id]; return r && r.last !== 'wrong'; });
+  var seenOk = pool.filter(function(x){ var r=state.records[x.id]; return r && r.last !== 'wrong' && !isDue(x.id); });
   shuffle(unseen); shuffle(seenOk);
   var fresh = unseen.concat(seenOk).slice(0, 12);
   var queue = fresh.slice();
@@ -327,12 +365,17 @@ function renderQuestion(){
   session.answered = false; session.selected = null;
   var stars = q.diff >= 3 ? '★★★' : q.diff === 2 ? '★★' : '★';
   var cname = q.course === 'complex' ? '复变' : '理力';
+  var rq = state.records[q.id] || {};
   var tags = '<span class="tag ' + (q.course === 'complex' ? 't-choice' : 't-judge') + '">' + cname + '</span>' +
     '<span class="tag">第' + q.ch + '章</span>' +
     '<span class="tag t-' + q.type + '">' + TYPE_NAME[q.type] + '</span>' +
     '<span class="tag d' + q.diff + '">' + stars + '</span>' +
     '<span class="tag">' + esc(q.topic || '') + '</span>' +
-    (session.dueSet[q.id] ? '<span class="tag" style="color:#ff4d6d;border-color:#66202b">到期错题</span>' : '');
+    (session.dueSet[q.id] ? '<span class="tag" style="color:#ff4d6d;border-color:#66202b">到期复习</span>' : '') +
+    (rq.last === 'wrong' ? '<span class="tag" style="color:#ff5b6e;border-color:#6b1f2a">错题</span>' : '') +
+    (rq.fragile ? '<span class="tag" style="color:#ffb000;border-color:#6a4a00">半熟</span>' : '') +
+    (isMastered(q.id) ? '<span class="tag" style="color:#39ff14;border-color:#1f5a2a">已掌握</span>' : '') +
+    (isFav(q.id) ? '<span class="tag" style="color:#ffd84d;border-color:#5a4a1c">★ 收藏</span>' : '');
   var labs = q.type === 'judge' ? ['T','F'] : ['A','B','C','D'];
   var opts = '';
   (q.opts || []).forEach(function(o, i){
@@ -407,6 +450,12 @@ function submitAnswer(){
   var v = $('#verdict');
   v.className = 'verdict show ' + (correct ? 'ok' : 'bad');
   v.innerHTML = '<div class="title">' + (correct ? '✓ 正确' : '✗ 错误') + '</div><div class="exp">' + esc(q.exp || '') + '</div><div class="src">来源：' + esc(q.src || '') + ' · 参考 ' + esc(q.ref || '') + ' · ' + (q.course === 'complex' ? '复变函数' : '理论力学') + ' 第' + q.ch + '章</div>';
+  if (correct) {
+    v.innerHTML += '<div class="conf-prompt" id="confPrompt"><span>选对了，但这题算真会吗？</span><button class="mini" id="confSolid">[ 真会了 ]</button><button class="mini warn" id="confShaky">[ 有点蒙 / 猜的 → 半熟 ]</button><span class="dim small" id="confState"></span></div>';
+    var cs = $('#confSolid'), ck = $('#confShaky');
+    if (cs) cs.addEventListener('click', function(){ session.shakyCount = session.shakyCount || 0; setConfidence(true); });
+    if (ck) ck.addEventListener('click', function(){ session.shakyCount = (session.shakyCount || 0) + 1; setConfidence(false); });
+  }
   math(v);
   $('#btnSubmit').hidden = true; $('#btnNext').hidden = false;
   $('#btnNext').textContent = session.idx === session.queue.length - 1 ? '[ 查看结果 ]' : '[ 下一题 → ]';
@@ -427,7 +476,8 @@ function finishSession(timedOut){
   var meta = session.meta;
   $('#practiceSession').hidden = true;
   $('#practiceResult').hidden = false;
-  $('#resultBox').innerHTML = '<div class="label">// SESSION COMPLETE</div><div class="big">' + acc + '%</div><div class="label">答对 ' + correct + ' / ' + total + ' 题' + (timedOut ? ' · 时间到' : '') + '</div><div class="small dim" style="margin-top:6px">' + (meta.dueCount ? '本组混入到期错题 ' + meta.dueCount + ' 道；答对的已移出错题本。' : '错题会在 2 天后自动混入新题。') + '</div><div class="result-actions"><button class="btn primary" id="resAgain">[ 再来一组 ]</button><button class="btn" id="resHome">[ 返回首页 ]</button><button class="btn ghost" id="resWrong">[ 错题本 ]</button></div>';
+  var shakyCount = session.shakyCount || 0;
+  $('#resultBox').innerHTML = '<div class="label">// SESSION COMPLETE</div><div class="big">' + acc + '%</div><div class="label">答对 ' + correct + ' / ' + total + ' 题' + (timedOut ? ' · 时间到' : '') + '</div><div class="small dim" style="margin-top:6px">' + (meta.dueCount ? '本组混入到期复习 ' + meta.dueCount + ' 道。' : '') + (shakyCount ? '其中 ' + shakyCount + ' 道标记为半熟，已安排 1 天后复习。' : '错题会在 2 天后自动混入新题。') + '</div><div class="result-actions"><button class="btn primary" id="resAgain">[ 再来一组 ]</button><button class="btn" id="resHome">[ 返回首页 ]</button><button class="btn ghost" id="resWrong">[ 错题本 ]</button></div>';
   var cfg = meta.config;
   $('#resAgain').addEventListener('click', function(){ if (cfg) startConfig(cfg); else switchView('home'); });
   $('#resHome').addEventListener('click', function(){ session = null; switchView('home'); });
@@ -493,8 +543,11 @@ function closeModal(){ $('#modal').hidden = true; }
 function renderWrong(){
   var wrong = BANK.filter(function(q){ return isWrong(q.id); });
   wrong.sort(function(a,b){ var ra=state.records[a.id]||{}, rb=state.records[b.id]||{}; return (ra.dueAt||0)-(rb.dueAt||0); });
+  var shaky = BANK.filter(function(q){ return isShaky(q.id); });
+  shaky.sort(function(a,b){ var ra=state.records[a.id]||{}, rb=state.records[b.id]||{}; return (ra.dueAt||0)-(rb.dueAt||0); });
   var due = wrong.filter(function(q){ return isDue(q.id); }).length;
-  $('#wrongSummary').innerHTML = '当前错题 <b class="bad">' + wrong.length + '</b> 道，其中到期可重练 <b class="bad">' + due + '</b> 道。规则：答错后安排 2 天后自动混入新题；答对即移出错题本。';
+  var dueShaky = shaky.filter(function(q){ return isDue(q.id); }).length;
+  $('#wrongSummary').innerHTML = '当前错题 <b class="bad">' + wrong.length + '</b> 道（到期 ' + due + '），半熟 <b class="yellow">' + shaky.length + '</b> 道（到期 ' + dueShaky + '）。规则：答错 2 天后自动混入；半熟 1 天后混入；标记“真会”后移出半熟。';
   var body = '';
   wrong.forEach(function(q){
     var r = state.records[q.id] || {};
@@ -504,7 +557,16 @@ function renderWrong(){
   });
   if (!wrong.length) body = '<div class="panel dim">错题本是空的。答错的题会自动进来。</div>';
   $('#wrongList').innerHTML = body;
-  $$('#wrongList .mini').forEach(function(b){ b.addEventListener('click', function(){ var q = qById(b.dataset.id); if (q) { switchView('practice'); startSession([q], {config:null, dueCount:0, dueIds:[], title:'错题单练', mode:'single'}); } }); });
+  var sb = '';
+  shaky.forEach(function(q){
+    var r = state.records[q.id] || {};
+    var dueTxt = isDue(q.id) ? '<b>已到期</b>' : ('下次 ' + (r.dueAt ? new Date(r.dueAt).toLocaleDateString() : '--'));
+    var courseName = q.course === 'complex' ? '复变' : '理力';
+    sb += '<div class="wrong-item"><div class="wi-main"><div class="wi-q">' + esc(q.q) + '</div><div class="wi-meta">' + courseName + ' 第' + q.ch + '章 · ' + TYPE_NAME[q.type] + ' · 答对 ' + (r.r || 1) + ' 次 · 半熟 · ' + dueTxt + '</div></div><div class="wi-go"><button class="mini" data-id="' + q.id + '">[练这题]</button></div></div>';
+  });
+  if (!shaky.length) sb = '<div class="panel dim">还没有半熟题。答对后如果觉得是蒙的，在反馈里点“有点蒙/猜的”就会进入这里。</div>';
+  var sh = $('#shakyList'); if (sh) sh.innerHTML = sb;
+  $$('#wrongList .mini, #shakyList .mini').forEach(function(b){ b.addEventListener('click', function(){ var q = qById(b.dataset.id); if (q) { switchView('practice'); startSession([q], {config:null, dueCount:0, dueIds:[], title:(isShaky(q.id) ? '半熟单练' : '错题单练'), mode:'single'}); } }); });
 }
 function renderSeedInfo(){
   var el = $('#seedInfo'); if (!el) return;
@@ -519,6 +581,7 @@ function renderStats(){
   var master = BANK.filter(function(q){ return isMastered(q.id); }).length;
   var wrong = BANK.filter(function(q){ return isWrong(q.id); }).length;
   var due = BANK.filter(function(q){ return isDue(q.id); }).length;
+  var shaky = BANK.filter(function(q){ return isShaky(q.id); }).length;
   var fav = BANK.filter(function(q){ return isFav(q.id); }).length;
   var overall = aggregate(BANK);
   var accTxt = overall.acc === null ? '--' : overall.acc + '%';
@@ -526,7 +589,8 @@ function renderStats(){
     '<div class="stat"><div class="k">总正确率</div><div class="v">' + (overall.acc === null ? '--' : overall.acc) + '<small>%</small></div></div>' +
     '<div class="stat"><div class="k">已练 / 已掌握</div><div class="v">' + answered + '<small>/ ' + master + '</small></div></div>' +
     '<div class="stat"><div class="k">错题 / 到期</div><div class="v">' + wrong + '<small>/ ' + due + '</small></div></div>' +
-    '<div class="stat"><div class="k">收藏 / 线索</div><div class="v">' + fav + '<small>/ ' + (state.stats.hints || 0) + '</small></div></div>';
+    '<div class="stat"><div class="k">收藏 / 线索</div><div class="v">' + fav + '<small>/ ' + (state.stats.hints || 0) + '</small></div></div>' +
+    '<div class="stat"><div class="k">半熟 / 真会</div><div class="v">' + shaky + '<small>题</small></div></div>';
   var h = '';
   ['complex','mech'].forEach(function(course){
     var c = COURSES[course];
@@ -874,6 +938,7 @@ function renderWorked(){
   } else {
     wrap.hidden = true;
   }
+  var wp = $('#workedPractice'); if (wp) wp.textContent = '[ 图解做一道第' + p.ch + '章同型小题 ]';
   $('#workedPrev').disabled = (workedStep === 0);
   if (workedStep === p.steps.length - 1) {
     $('#workedNext').textContent = (workedIdx < list.length - 1) ? '[ 下一题 → ]' : '[ 完成 ]';
@@ -893,6 +958,17 @@ function initWorked(){
   box.innerHTML = list.map(function(p, i){
     return '<button class="chip' + (i === workedIdx ? ' on' : '') + '" data-i="' + i + '">' + esc(p.short || p.title) + '</button>';
   }).join('');
+  var wp2 = $('#workedPractice');
+  if (wp2) wp2.addEventListener('click', function(){
+    var list = window.WORKED_PROBLEMS || []; var p = list[workedIdx]; if (!p) return;
+    var pool = BANK.filter(function(q){ return q.course === 'complex' && q.ch === p.ch; });
+    if (!pool.length) { toast('这一章还没有小题'); return; }
+    var un = pool.filter(function(q){ return !isMastered(q.id); }); if (un.length) pool = un;
+    var q = pool[Math.floor(Math.random() * pool.length)];
+    closeVisualHint(); switchView('practice');
+    startSession([q], {config:null, dueCount:0, dueIds:[], title:'同型小题', mode:'single'});
+    setTimeout(openVisualHint, 180);
+  });
   $$('#workedList .chip').forEach(function(b){
     b.addEventListener('click', function(){
       workedIdx = parseInt(b.dataset.i, 10); workedStep = 0; workedParamValue = null;
@@ -956,6 +1032,8 @@ function openVisualHint(){
   if (!v) { toast('这个考点暂未绑定图解（本轮先覆盖复变函数）'); return; }
   hintState = v;
   $('#hintTitle').textContent = '> VISUAL//HINT · ' + (v.title || q.topic || '');
+  $('#hintQuestion').innerHTML = q.q || '';
+  math($('#hintQuestion'));
   $('#hintText').innerHTML = (v.caption || '') + '<div class="hint-meta">图解是观察工具，不代替推导；请先核对题目条件。</div><div class="hint-meta">' + (q.course === 'complex' ? '复变函数' : '理论力学') + ' · 第' + q.ch + '章 · ' + esc(q.topic || '') + ' · ' + esc(TYPE_NAME[q.type]) + '</div>';
   math($('#hintText'));
   buildHintControls(v);
@@ -980,14 +1058,15 @@ function updateVisualCoverage(){
   var el = $('#visCoverage'); if (!el) return;
   var complex = BANK.filter(function(q){ return q.course === 'complex'; });
   var mech = BANK.filter(function(q){ return q.course === 'mech'; });
-  var covered = 0, types = {}, topics = {}, totalTopics = 0, coveredTopics = 0;
+  var covered = 0, types = {}, topics = {}, engines = {}, totalTopics = 0, coveredTopics = 0;
   complex.forEach(function(q){
-    var ok = !!(window.visualHintFor && window.visualHintFor(q));
-    if (ok) { covered++; types[q.type] = 1; }
+    var h = window.visualHintFor ? window.visualHintFor(q) : null;
+    var ok = !!h;
+    if (ok) { covered++; types[q.type] = 1; engines[h.engine] = 1; }
     var key = q.ch + '|' + q.topic;
     if (!topics[key]) { topics[key] = 1; totalTopics++; if (ok) coveredTopics++; }
   });
-  el.textContent = '图解入口：复变 ' + covered + '/' + complex.length + ' 题 · ' + coveredTopics + '/' + totalTopics + ' 个小类（规则绑定）· ' + Object.keys(types).length + '/3 题型；理力 0/' + mech.length + '（下一批）';
+  el.textContent = '图解入口：复变 ' + covered + '/' + complex.length + ' 题 · ' + coveredTopics + '/' + totalTopics + ' 个小类（规则绑定）· ' + Object.keys(engines).length + ' 类引擎 · ' + Object.keys(types).length + '/3 题型；理力 0/' + mech.length + '（本轮先不做）';
 }
 function init(){
   if (!BANK.length) {
@@ -998,12 +1077,14 @@ function init(){
   $('#btnRandom').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'random', title:'随机 20 题'}); });
   $('#btnWrong').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'wrong', title:'错题重练'}); });
   $('#btnFav').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'favorite', title:'收藏练习'}); });
+  $('#btnShaky').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'shaky', title:'半熟重练'}); });
   $('#btnReset').addEventListener('click', resetAll);
   $('#startSession').addEventListener('click', function(){ startConfig({course:setup.course, chapter:setup.chapter, type:setup.type, diff:setup.diff, mode:setup.mode, title:'自定义练习'}); });
   $('#btnSubmit').addEventListener('click', submitAnswer);
   $('#btnNext').addEventListener('click', nextQuestion);
   $('#btnQuit').addEventListener('click', function(){ if (!session) { switchView('home'); return; } if (confirm('退出本次练习？已作答记录会保存。')) finishSession(false); });
   $('#btnWrongAll').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'wrong', title:'错题重练'}); });
+  $('#btnShakyAll').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'shaky', title:'半熟重练'}); });
   $('#btnVisualHint').addEventListener('click', openVisualHint);
   $('#btnHint').addEventListener('click', revealHint);
   $('#hintClose').addEventListener('click', closeVisualHint);
