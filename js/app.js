@@ -187,6 +187,7 @@ function switchView(name){
   if (name === 'graph') renderGraph();
   if (name === 'visual') renderVisual();
   if (name === 'worked') renderWorked();
+  if (name === 'papers' && window.renderPapers) window.renderPapers();
   if (name === 'formula') renderFormula();
   if (name === 'wrong') renderWrong();
   if (name === 'stats') renderStats();
@@ -1193,6 +1194,7 @@ function init(){
   $$('#setupMode .chip').forEach(function(b){ b.addEventListener('click', function(){ applySetup('mode', b.dataset.v, true); }); });
   initVisual();
   initWorked();
+  if (window.initPapers) window.initPapers();
   switchView('home');
   renderTop();
 }
