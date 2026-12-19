@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var pstate = {paper:0, question:0, step:0, showAnswer:false, hideSolution:false};
+var pstate = {paper:0, question:0, step:0, showAnswer:false, hideSolution:false, view:0, coachOpen:false};
 var paperMarks = {};
 try { paperMarks = JSON.parse(localStorage.getItem('EXAM_QUIZ_PAPER_MARKS') || '{}') || {}; } catch(e) { paperMarks = {}; }
 function savePaperMarks(){ try { localStorage.setItem('EXAM_QUIZ_PAPER_MARKS', JSON.stringify(paperMarks)); } catch(e){} }
@@ -19,7 +19,7 @@ function normalizeFormula(s){
 function papers(){ return window.PAST_PAPERS || []; }
 function curPaper(){ return papers()[pstate.paper] || null; }
 function curQ(){ var p = curPaper(); return p && p.questions ? p.questions[pstate.question] : null; }
-function hintFor(q){
+function baseHintFor(q){
   if (!q) return null;
   var s = (q.steps || [])[pstate.step];
   if (s && s.visual) return s.visual;
@@ -27,6 +27,43 @@ function hintFor(q){
   if (q.visual) return q.visual;
   if (q.ch && window.visualHintFor) return window.visualHintFor({course:'complex', ch:q.ch, topic:q.topic || '', q:q.question || '', type:'choice'});
   return null;
+}
+function hintFor(q){
+  var b = baseHintFor(q);
+  if (!b) return null;
+  if (pstate.view && b.engine === 'domain') {
+    var fn = (b.params && b.params.fn) || 'z2';
+    var zoom = (b.params && b.params.zoom) || 2.8;
+    return {engine:'surface3d', title:'3D 曲面 · ' + (b.title || '解析函数'), params:{fn:fn,zoom:zoom,yaw:35,pitch:55}, controls:[{type:'range',key:'yaw',label:'水平旋转',min:0,max:360,step:5,value:35},{type:'range',key:'pitch',label:'俯仰角',min:20,max:80,step:2,value:55}]};
+  }
+  if (pstate.view && b.engine === 'surface3d') {
+    var f2 = (b.params && b.params.fn) || 'z2';
+    var z2 = (b.params && b.params.zoom) || 2.8;
+    return {engine:'domain', title:'2D 域着色 · ' + (b.title || '解析函数'), params:{fn:f2,zoom:z2}, controls:[{type:'range',key:'zoom',label:'视野 R',min:1.5,max:4.5,step:0.1,value:z2}]};
+  }
+  return b;
+}
+function coachFor(q){
+  var ch = Number(q.ch), topic = q.topic || '';
+  var m = {
+    1:'先判断：求值、开方、解方程，还是判断模/辐角？尽量化成三角式/指数式；先问主值还是多值。',
+    2:'先判断：是解析性、C-R，还是共轭调和？有洞的区域要特别小心单值性；先验证调和。',
+    3:'先看被积函数是否解析、路径是否闭；闭曲线先找内部奇点；非解析项必须参数化。',
+    4:'先检查是不是调和函数；再问定义域是否单连通；已知 u/v 求另一个，用 C-R 积分。',
+    5:'先找展开中心、最近奇点、环域；再决定 Taylor/Laurent；注意主部、零点阶和收敛半径。',
+    6:'先画围道、找内部奇点、判阶；$|dz|$ 不是 $dz$；实轴上有极点要考虑绕行；Rouché 找占优项。',
+    7:'先问分支/割线；Γ 用递推化到右半平面；多值函数绕一圈看是否加 $2k\pi i$。',
+    8:'先画边界和交点，判断目标区域；再想“圆/直线 → 角/带 → 幂 → 圆盘”的积木。',
+    9:'先对整条方程取变换，带入初值；解出 $F(p)$ 后部分分式/卷积反演；注意位移和延迟。'
+  };
+  return m[ch] || '先判断题目类型：计算、证明还是作图？把条件翻译成“奇点/级数/边界/初值”，再选工具。';
+}
+function renderCoach(q){
+  var box = $('#paperCoach'); if (!box) return;
+  if (!pstate.coachOpen) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  box.innerHTML = '<b>先别算，问自己三步：</b><ol><li>这题考哪一类？</li><li>关键对象（奇点 / 展开中心 / 边界 / 初值）是什么？</li><li>第一步准备写什么公式或变换？</li></ol><div class="coach-hint">' + coachFor(q) + '</div>';
+  math(box);
 }
 function drawPaperVisual(){
   var cv = $('#paperCanvas'); if (!cv) return;
@@ -44,7 +81,7 @@ function renderPapers(){
   box.innerHTML = list.map(function(p, i){
     return '<button class="chip' + (i === pstate.paper ? ' on' : '') + '" data-i="' + i + '">' + esc(p.title || p.year) + '</button>';
   }).join('');
-  $$('#paperList .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.paper = parseInt(b.dataset.i, 10); pstate.question = 0; pstate.step = 0; pstate.showAnswer = false; pstate.hideSolution = false; renderPapers(); }); });
+  $$('#paperList .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.paper = parseInt(b.dataset.i, 10); pstate.question = 0; pstate.step = 0; pstate.showAnswer = false; pstate.hideSolution = false; pstate.view = 0; renderPapers(); }); });
   var p = curPaper();
   $('#paperMeta').textContent = p ? (p.meta || '') : '';
   var ready = list.filter(function(x){ return x.questions && x.questions.length; }).length;
@@ -62,7 +99,7 @@ function renderPapers(){
   qbox.innerHTML = p.questions.map(function(q, i){
     return '<button class="chip' + (i === pstate.question ? ' on' : '') + '" data-i="' + i + '">' + esc(q.no || ('第' + (i + 1) + '题')) + '</button>';
   }).join('');
-  $$('#paperQuestions .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.question = parseInt(b.dataset.i, 10); pstate.step = 0; pstate.showAnswer = false; renderPapers(); }); });
+  $$('#paperQuestions .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.question = parseInt(b.dataset.i, 10); pstate.step = 0; pstate.showAnswer = false; pstate.view = 0; renderPapers(); }); });
   renderPaperQuestion();
 }
 function renderPaperQuestion(){
@@ -78,6 +115,12 @@ function renderPaperQuestion(){
   var note = $('#paperNote');
   if (note) { if (q.note) { note.innerHTML = '<b>说明 / 注意：</b>' + q.note; note.hidden = false; math(note); } else { note.innerHTML = ''; note.hidden = true; } }
   updatePaperMarks(q);
+  var base = baseHintFor(q);
+  var canView = !!(base && (base.engine === 'domain' || base.engine === 'surface3d'));
+  if (!canView) pstate.view = 0;
+  var vb = $('#paperViewBtn'); if (vb) vb.hidden = !canView;
+  var cb = $('#paperCoachBtn'); if (cb) cb.textContent = pstate.coachOpen ? '[ 收起教练 ]' : '[ 教练提示 ]';
+  renderCoach(q);
   var steps = q.steps || [];
   var hide = !!pstate.hideSolution;
   var st = $('#paperSelfTest'); if (st) st.textContent = hide ? '[ 看解答 ]' : '[ 自测：隐藏解答 ]';
@@ -179,6 +222,8 @@ function renderAnalysis(){
 function initPapers(){
   var hb = $('#paperHintBtn'); if (hb) hb.addEventListener('click', function(){ var q = curQ(); var v = hintFor(q); if (q && v && window.openPaperHint) window.openPaperHint(q, v); });
   var st = $('#paperSelfTest'); if (st) st.addEventListener('click', function(){ pstate.hideSolution = !pstate.hideSolution; if (pstate.hideSolution) pstate.showAnswer = false; renderPaperQuestion(); });
+  var vb = $('#paperViewBtn'); if (vb) vb.addEventListener('click', function(){ pstate.view = pstate.view ? 0 : 1; renderPaperQuestion(); });
+  var cb = $('#paperCoachBtn'); if (cb) cb.addEventListener('click', function(){ pstate.coachOpen = !pstate.coachOpen; renderPaperQuestion(); });
   var show = $('#paperShowAnswer'); if (show) show.addEventListener('click', function(){ pstate.showAnswer = !pstate.showAnswer; renderPaperQuestion(); });
   var prev = $('#paperPrev'); if (prev) prev.addEventListener('click', function(){ if (pstate.step > 0) { pstate.step--; renderPaperQuestion(); } });
   var next = $('#paperNext'); if (next) next.addEventListener('click', function(){ var q = curQ(); if (!q) return; var n = (q.steps || []).length; if (pstate.step < n - 1) { pstate.step++; renderPaperQuestion(); } });
