@@ -542,9 +542,115 @@ PROBLEMS.push({
     workedHint(ctx, {engine:'mapping', params:{mode:'joukowski', theta:param || 40}});
   }
 });
+PROBLEMS.push({
+  id:'cr', short:'C-R 可导', title:'C-R 方程：可导与解析',
+  meta:'复变 · 第2章 · 大题',
+  problem:'讨论 $f(z)=z^2$ 与 $g(z)=\\bar z$ 的可导性，并用 C-R 方程说明。',
+  ch:2,
+  steps:[
+    {text:'对 $f(z)=z^2$：$u=x^2-y^2$，$v=2xy$。先算四个偏导。', formula:'$u_x=2x,\\ u_y=-2y,\\ v_x=2y,\\ v_y=2x$。'},
+    {text:'$u_x=v_y$，$u_y=-v_x$ 处处成立，所以 $z^2$ 在每点可导，是整函数。', formula:'$f\'(z)=u_x+iv_x=2x+2iy=2z$。'},
+    {text:'对 $g(z)=\\bar z$：$u=x$，$v=-y$。$u_x=1$ 但 $v_y=-1$，C-R 处处不成立，所以处处不可导。', formula:'$u_x=1\\ne -1=v_y$。'},
+    {text:'图中绿色/紫色是 $z^2$ 的 u/v 等值线：它们正交，正是 C-R 的几何意义。', formula:'u=const ⟂ v=const'} 
+  ],
+  draw:function(ctx, step){ workedHint(ctx, {engine:'harmonic', params:{showV:true, showGrad:false}}); }
+});
+PROBLEMS.push({
+  id:'cauchy2', short:'高阶导数', title:'高阶导数公式：二阶极点',
+  meta:'复变 · 第3章 · 大题',
+  problem:'计算 $\\oint_{|z|=2}\\frac{e^z}{(z-1)^2}\\,dz$。',
+  ch:3,
+  param:{label:'围道半径 R', min:0.5, max:3, step:0.1, value:2, note:function(v){ return v > 1 ? 'z=1 在围道内' : 'z=1 在围道外（积分为 0）'; }},
+  steps:[
+    {text:'奇点 $z=1$ 是二阶极点；用高阶导数公式。', formula:'$\\oint_C\\frac{f(z)}{(z-z_0)^{n+1}}dz=\\frac{2\\pi i}{n!}f^{(n)}(z_0)$。'},
+    {text:'这里 $f(z)=e^z$，$z_0=1$，$n=1$；$f\'(z)=e^z$。', formula:'$\\frac{2\\pi i}{1!}(e^z)\'\\big|_{z=1}=2\\pi i e$。'},
+    {text:'内层函数 $e^z$ 在 $z=1$ 解析；只有 $z=1$ 这个极点在 |z|=2 内。', formula:'$\\oint_{|z|=2}\\frac{e^z}{(z-1)^2}dz=2\\pi i e$。'},
+    {text:'拖动 R：R<1 时围道内没有奇点，积分为 0；R>1 时为 $2\\pi i e$。', formula:'$I(R)=2\\pi i e\\ (R>1)$。'}
+  ],
+  draw:function(ctx, step, param){ workedHint(ctx, {engine:'contour', params:{R:param || 2, poles:[{x:1,y:0,label:'z=1（二阶）'}]}}); }
+});
+PROBLEMS.push({
+  id:'average', short:'平均值公式', title:'调和函数：平均值公式',
+  meta:'复变 · 第4章 · 大题',
+  problem:'设 $u(x,y)=x^2-y^2$。验证单位圆上的平均值等于 $u(0)$。',
+  ch:4,
+  steps:[
+    {text:'先验证调和：$u_{xx}+u_{yy}=2-2=0$。', formula:'$\\Delta u=u_{xx}+u_{yy}=0$。'},
+    {text:'单位圆上 $x=\\cos\\theta,y=\\sin\\theta$：$u=\\cos^2\\theta-\\sin^2\\theta=\\cos2\\theta$。', formula:'$u(e^{i\\theta})=\\cos2\\theta$。'},
+    {text:'一个周期的平均值为 0；而 $u(0)=0$。', formula:'$\\frac1{2\\pi}\\int_0^{2\\pi}\\cos2\\theta\\,d\\theta=0=u(0)$。'},
+    {text:'平均值公式：调和函数在圆心的值等于圆周上的平均值。图中 u/v 等值线在圆心附近正交。', formula:'$u(a)=\\frac1{2\\pi}\\int_0^{2\\pi}u(a+re^{i\\theta})d\\theta$。'}
+  ],
+  draw:function(ctx, step){ workedHint(ctx, {engine:'harmonic', params:{showV:true, showGrad:false}}); }
+});
+PROBLEMS.push({
+  id:'poisson', short:'Poisson 公式', title:'Poisson 公式：边界值 → 内部值',
+  meta:'复变 · 第4章 · 大题',
+  problem:'单位圆盘内 $u$ 调和，边界值 $u(e^{i\\theta})=2\\cos\\theta$。求 $u(0)$ 与 $u(1/2)$。',
+  ch:4,
+  steps:[
+    {text:'边界值 $2\\cos\\theta=\\operatorname{Re}(2e^{i\\theta})$，对应解析函数 $2z$。', formula:'$u(r,\\theta)=2r\\cos\\theta$。'},
+    {text:'圆心：$r=0$，$u(0)=0$；点 $z=1/2$：$r=1/2$，$u=2\\cdot\\frac12=1$。', formula:'$u(0)=0,\\quad u(1/2)=1$。'},
+    {text:'Poisson 公式把边界值加权平均：$u(z)=\\frac1{2\\pi}\\int_0^{2\\pi}\\frac{1-|z|^2}{|e^{i\\theta}-z|^2}u(e^{i\\theta})d\\theta$。', formula:'$u(z)=\\frac1{2\\pi}\\int_0^{2\\pi}P(z,\\theta)u(e^{i\\theta})d\\theta$。'},
+    {text:'图里 u/v 等值线正交，体现 $2z$ 是解析函数的实部/虚部。', formula:'$u=2x,\\ v=2y$。'}
+  ],
+  draw:function(ctx, step){ workedHint(ctx, {engine:'harmonic', params:{showV:true, showGrad:false}}); }
+});
+PROBLEMS.push({
+  id:'gamma2', short:'Γ(1/2)', title:'余元公式：Γ(1/2)=√π',
+  meta:'复变 · 第7章 · 大题',
+  problem:'利用余元公式求 $\\Gamma(1/2)$。',
+  ch:7,
+  steps:[
+    {text:'余元公式（反射公式）：$\\Gamma(z)\\Gamma(1-z)=\\frac{\\pi}{\\sin\\pi z}$。', formula:'$\\Gamma(z)\\Gamma(1-z)=\\frac{\\pi}{\\sin\\pi z}$。'},
+    {text:'取 $z=1/2$：左边 $\\Gamma(1/2)^2$，右边 $\\pi/\\sin(\\pi/2)=\\pi$。', formula:'$\\Gamma(1/2)^2=\\pi$。'},
+    {text:'$\\Gamma(1/2)>0$，所以 $\\Gamma(1/2)=\\sqrt{\\pi}$。', formula:'$\\Gamma(1/2)=\\sqrt{\\pi}$。'},
+    {text:'图是 $1/\\Gamma(x)$：在 $x=1/2$ 处 $1/\\Gamma(1/2)=1/\\sqrt\\pi$。', formula:'$1/\\Gamma(1/2)=1/\\sqrt{\\pi}$。'}
+  ],
+  draw:function(ctx, step){ workedHint(ctx, {engine:'gamma', params:{x:0.5}}); }
+});
+PROBLEMS.push({
+  id:'logbranch', short:'对数分支', title:'Log z 的主值分支',
+  meta:'复变 · 第7章 · 大题',
+  problem:'说明 $\\operatorname{Log}z$ 在去掉负实轴的平面上的主值分支，以及绕原点一圈时的辐角变化。',
+  ch:7,
+  steps:[
+    {text:'主值：$\\operatorname{Log}z=\\ln|z|+i\\operatorname{Arg}z$，取 $-\\pi<\\operatorname{Arg}z<\\pi$；割线是负实轴。', formula:'$\\operatorname{Log}z=\\ln r+i\\theta,\\quad -\\pi<\\theta<\\pi$。'},
+    {text:'在割开的平面上解析，且导数为 $1/z$。', formula:'$\\frac{d}{dz}\\operatorname{Log}z=\\frac1z$。'},
+    {text:'绕原点一圈：辐角变了 $2\\pi$，函数值不回到原处；越过负实轴时主值跳变 $2\\pi i$。', formula:'$\\operatorname{Log}(e^{i\\theta})\\to e^{i\\theta}\\operatorname{Log}\\text{ 不单值}$。'},
+    {text:'图中颜色绕原点旋转表示 Arg 变化；负实轴一侧颜色跳变，就是割线。', formula:'$\\arg z\\in(-\\pi,\\pi)$。'}
+  ],
+  draw:function(ctx, step){ workedHint(ctx, {engine:'domain', params:{fn:'log', zoom:2.8}}); }
+});
+PROBLEMS.push({
+  id:'expmap', short:'指数映射', title:'指数映射：带域 → 上半平面',
+  meta:'复变 · 第8章 · 大题',
+  problem:'说明 $w=e^z$ 将带域 $0<\\operatorname{Im}z<\\pi$ 映成什么区域。',
+  ch:8,
+  steps:[
+    {text:'$z=x+iy$，则 $w=e^x(\\cos y+i\\sin y)$。当 $0<y<\\pi$ 时 $\\sin y>0$，所以 $\\operatorname{Im}w>0$。', formula:'$w=e^x(\\cos y+i\\sin y),\\quad \\operatorname{Im}w>0$。'},
+    {text:'$x$ 从 $-\\infty$ 到 $+\\infty$ 时 $|w|=e^x$ 从 0 到 $+\\infty$；因此像集是上半平面。', formula:'$\\{w:\\operatorname{Im}w>0\\}$。'},
+    {text:'带域宽度 $\\pi<2\\pi$；$e^z$ 在这个带内单叶，且边界对应实轴。', formula:'$e^z$ 单叶：$0<\\operatorname{Im}z<\\pi$。'},
+    {text:'图中颜色条带说明虚部周期；带内每个像点只对应一个原像。', formula:'$e^{z+2\\pi i}=e^z$。'}
+  ],
+  draw:function(ctx, step){ workedHint(ctx, {engine:'domain', params:{fn:'exp', zoom:2.8}}); }
+});
+PROBLEMS.push({
+  id:'convolution', short:'卷积', title:'卷积定理：求逆变换',
+  meta:'复变 · 第9章 · 大题',
+  problem:'用卷积定理求 $\\mathcal L^{-1}\\left[\\frac1{p^2(p^2+1)}\\right]$。',
+  ch:9,
+  param:{label:'时间 t', min:0, max:12.5, step:0.2, value:2, note:function(v){ return 'y(t)=t-sin t'; }},
+  steps:[
+    {text:'把像函数拆成两个已知变换的乘积：$\\frac1{p^2}$ 和 $\\frac1{p^2+1}$。', formula:'$\\mathcal L^{-1}\\left[\\frac1{p^2}\\right]=t,\\quad \\mathcal L^{-1}\\left[\\frac1{p^2+1}\\right]=\\sin t$。'},
+    {text:'卷积定理：乘积的逆变换等于卷积。', formula:'$\\mathcal L^{-1}[F(p)G(p)]=(f*g)(t)$。'},
+    {text:'算卷积：$\\int_0^t(t-\\tau)\\sin\\tau\\,d\\tau=t-\\sin t$。', formula:'$y(t)=t-\\sin t$。'},
+    {text:'$p=0$ 是二阶极点，$p=\\pm i$ 是一阶极点；图右是 $y(t)$。', formula:'$y(t)=t-\\sin t,\\quad t\\ge0$。'}
+  ],
+  draw:function(ctx, step, param){ workedHint(ctx, {engine:'laplace', params:{mode:'conv', t:param || 2}}); }
+});
 window.WORKED_KIT = {W:W,H:H,C:C,FONT:FONT,FONT_SM:FONT_SM,bg:bg,makePlot:makePlot,makeXY:makeXY,plotBase:plotBase,grid:grid,frame:frame,tickLabels:tickLabels,axisNames:axisNames,line:line,circle:circle,arc:arc,dot:dot,text:text,arrow:arrow,arcArrow:arcArrow,fillDisk:fillDisk,fillAnnulus:fillAnnulus,fillExterior:fillExterior,fillRightHalf:fillRightHalf,pole:pole,clipRect:clipRect};
-var ORDER = ['roots','harmonic','cauchy','taylor','laurent','residue','trigint','rouche','gamma','mobius','joukowski','laplace'];
-var CH_MAP = {harmonic:4,cauchy:3,laurent:5,residue:6,mobius:8,laplace:9,roots:1,taylor:5,trigint:6,rouche:6,gamma:7,joukowski:8};
+var ORDER = ['roots','cr','harmonic','cauchy','cauchy2','average','poisson','taylor','laurent','residue','trigint','rouche','gamma','gamma2','logbranch','mobius','joukowski','expmap','laplace','convolution'];
+var CH_MAP = {harmonic:4,cauchy:3,laurent:5,residue:6,mobius:8,laplace:9,roots:1,taylor:5,trigint:6,rouche:6,gamma:7,joukowski:8,cr:2,cauchy2:3,average:4,poisson:4,gamma2:7,logbranch:7,expmap:8,convolution:9};
 PROBLEMS.forEach(function(p){ if (p.ch == null) p.ch = CH_MAP[p.id]; });
 PROBLEMS.sort(function(a,b){ return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
 window.WORKED_PROBLEMS = PROBLEMS;
