@@ -17,7 +17,7 @@
 <body>
 <div class="crt" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v3.0</span></div>
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v3.1</span></div>
   <div class="topmeta">
     <span id="topStreak" class="badge">STREAK --</span>
     <span id="topAcc" class="badge">ACC --</span>
@@ -63,7 +63,7 @@
   <section id="view-practice" class="view">
     <div id="practiceSetup">
       <div class="panel">
-        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v3.0</span></div>
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v3.1</span></div>
         <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
           <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
         </div></div>
@@ -169,13 +169,15 @@
   <!-- STATS -->
   <section id="view-stats" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v3.0</span></div>
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v3.1</span></div>
       <div class="stat-grid" id="statsCards"></div>
       <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
         <button class="btn" id="btnExport">[ 导出进度 ]</button>
-        <button class="btn" id="btnImport">[ 导入进度 ]</button>
+        <button class="btn" id="btnImport">[ 覆盖导入 ]</button>
+        <button class="btn" id="btnMergeImport">[ 合并导入 ]</button>
         <input type="file" id="importFile" accept=".json" hidden>
       </div>
+      <div class="small dim" style="margin-top:8px">旧版本地版 / 单文件 / GitHub Pages 是不同网址，刷题进度不会自动共享。先在旧版「数据 → 导出进度」，再在这里「覆盖导入」或「合并导入」；合并会保留两边记录、错题和收藏。</div>
     </div>
     <div class="panel"><div class="panel-head"><span>&gt; CHAPTER//MASTERY</span><span class="dim">章节掌握度</span></div><div id="statsChapters"></div></div>
     <div class="panel"><div class="panel-head"><span>&gt; TYPE//DIFFICULTY</span><span class="dim">题型 / 难度正确率</span></div><div id="statsTypes"></div></div>
