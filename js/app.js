@@ -25,6 +25,7 @@ var importMode = 'replace';
 var workedIdx = 0;
 var workedStep = 0;
 var workedParamValue = null;
+var hintState = null;
 var CHAPTER_HINTS = {
   'complex-1':'先判模/辐角/共轭，再套公式；注意辐角主值范围。',
   'complex-2':'判解析先看 C-R 方程；初等函数注意多值性与分支。',
@@ -321,6 +322,7 @@ function startSession(queue, meta){
   renderQuestion();
 }
 function renderQuestion(){
+  closeVisualHint();
   var q = session.queue[session.idx];
   session.answered = false; session.selected = null;
   var stars = q.diff >= 3 ? '★★★' : q.diff === 2 ? '★★' : '★';
@@ -512,6 +514,7 @@ function renderSeedInfo(){
 }
 function renderStats(){
   renderSeedInfo();
+  updateVisualCoverage();
   var answered = Object.keys(state.records).length;
   var master = BANK.filter(function(q){ return isMastered(q.id); }).length;
   var wrong = BANK.filter(function(q){ return isWrong(q.id); }).length;
@@ -846,6 +849,7 @@ function renderWorked(){
   if (workedStep < 0) workedStep = 0;
   if (workedStep >= p.steps.length) workedStep = p.steps.length - 1;
   var s = p.steps[workedStep];
+  $$('#workedList .chip').forEach(function(b, i){ b.classList.toggle('on', i === workedIdx); });
   $('#workedTitle').textContent = p.title || '';
   $('#workedMeta').textContent = p.meta || '';
   $('#workedProblem').innerHTML = p.problem || '';
@@ -910,6 +914,81 @@ function initWorked(){
   });
   renderWorked();
 }
+function drawVisualHint(){
+  if (!hintState) return;
+  var cv = $('#hintCanvas'); if (!cv) return;
+  var ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (window.visualHintDraw) window.visualHintDraw(ctx, hintState);
+}
+function buildHintControls(v){
+  var box = $('#hintControls'); var list = v.controls || [];
+  if (!list.length) { box.innerHTML = ''; return; }
+  var html = '';
+  list.forEach(function(c){
+    if (c.type === 'check') {
+      html += '<label class="hint-ctl hint-check"><input type="checkbox" data-k="' + c.key + '" ' + (v.params[c.key] ? 'checked' : '') + '> ' + esc(c.label) + '</label>';
+    } else {
+      var val = v.params[c.key];
+      var txt = c.fmt ? c.fmt(val) : String(val);
+      html += '<label class="hint-ctl"><span>' + esc(c.label) + '</span><input type="range" class="range" data-k="' + c.key + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + val + '"><b data-v="' + c.key + '">' + esc(txt) + '</b></label>';
+    }
+  });
+  box.innerHTML = html;
+  $$('#hintControls input').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var k = inp.dataset.k;
+      if (inp.type === 'checkbox') { hintState.params[k] = inp.checked; }
+      else {
+        var val = parseFloat(inp.value); hintState.params[k] = val;
+        var b = box.querySelector('[data-v="' + k + '"]');
+        var c = null; for (var i = 0; i < list.length; i++) if (list[i].key === k) c = list[i];
+        if (b) b.textContent = (c && c.fmt) ? c.fmt(val) : String(val);
+      }
+      drawVisualHint();
+    });
+  });
+}
+function openVisualHint(){
+  if (!session) { toast('先开始一组题目'); return; }
+  var q = session.queue[session.idx];
+  var v = window.visualHintFor ? window.visualHintFor(q) : null;
+  if (!v) { toast('这个考点暂未绑定图解（本轮先覆盖复变函数）'); return; }
+  hintState = v;
+  $('#hintTitle').textContent = '> VISUAL//HINT · ' + (v.title || q.topic || '');
+  $('#hintText').innerHTML = (v.caption || '') + '<div class="hint-meta">演示为同类示例，先回到题目核对条件；不是本题答案。</div><div class="hint-meta">' + (q.course === 'complex' ? '复变函数' : '理论力学') + ' · 第' + q.ch + '章 · ' + esc(q.topic || '') + ' · ' + esc(TYPE_NAME[q.type]) + '</div>';
+  math($('#hintText'));
+  buildHintControls(v);
+  drawVisualHint();
+  if (v.worked) $('#hintWorked').hidden = false; else $('#hintWorked').hidden = true;
+  $('#hintModal').hidden = false;
+}
+function closeVisualHint(){
+  var modal = $('#hintModal'); if (modal) modal.hidden = true;
+}
+function openWorked(id){
+  var list = window.WORKED_PROBLEMS || [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === id) {
+      workedIdx = i; workedStep = 0; workedParamValue = null;
+      closeVisualHint(); switchView('worked'); return;
+    }
+  }
+  closeVisualHint(); switchView('worked');
+}
+function updateVisualCoverage(){
+  var el = $('#visCoverage'); if (!el) return;
+  var complex = BANK.filter(function(q){ return q.course === 'complex'; });
+  var mech = BANK.filter(function(q){ return q.course === 'mech'; });
+  var covered = 0, types = {}, topics = {}, totalTopics = 0, coveredTopics = 0;
+  complex.forEach(function(q){
+    var ok = !!(window.visualHintFor && window.visualHintFor(q));
+    if (ok) { covered++; types[q.type] = 1; }
+    var key = q.ch + '|' + q.topic;
+    if (!topics[key]) { topics[key] = 1; totalTopics++; if (ok) coveredTopics++; }
+  });
+  el.textContent = '图解入口：复变 ' + covered + '/' + complex.length + ' 题 · ' + coveredTopics + '/' + totalTopics + ' 个小类（规则绑定）· ' + Object.keys(types).length + '/3 题型；理力 0/' + mech.length + '（下一批）';
+}
 function init(){
   if (!BANK.length) {
     $('#homeStats').innerHTML = '<div class="panel small bad">题库未加载：请检查 data/questions.js</div>';
@@ -925,7 +1004,12 @@ function init(){
   $('#btnNext').addEventListener('click', nextQuestion);
   $('#btnQuit').addEventListener('click', function(){ if (!session) { switchView('home'); return; } if (confirm('退出本次练习？已作答记录会保存。')) finishSession(false); });
   $('#btnWrongAll').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'wrong', title:'错题重练'}); });
+  $('#btnVisualHint').addEventListener('click', openVisualHint);
   $('#btnHint').addEventListener('click', revealHint);
+  $('#hintClose').addEventListener('click', closeVisualHint);
+  $('#hintModal').addEventListener('click', function(e){ if (e.target === $('#hintModal')) closeVisualHint(); });
+  $('#hintWorked').addEventListener('click', function(){ if (hintState && hintState.worked) openWorked(hintState.worked); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeVisualHint(); });
   $('#btnStar').addEventListener('click', function(){ if (!session) return; var q = session.queue[session.idx]; toggleFav(q.id); var on = isFav(q.id); $('#btnStar').textContent = on ? '[★ 已收藏]' : '[☆ 收藏]'; $('#btnStar').classList.toggle('star-on', on); toast(on ? '已收藏' : '已取消收藏'); });
   $('#btnExport').addEventListener('click', exportProgress);
   $('#btnImport').addEventListener('click', function(){ importMode = 'replace'; $('#importFile').click(); });
@@ -947,6 +1031,6 @@ function init(){
   switchView('home');
   renderTop();
 }
-window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, renderWorked:renderWorked, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById };
+window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, renderWorked:renderWorked, openWorked:openWorked, openVisualHint:openVisualHint, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById };
 document.addEventListener('DOMContentLoaded', init);
 })();
