@@ -346,6 +346,63 @@ function drawPathHint(ctx, h){
   K.text(p, -2.3, 2.25, h.params.title || '积分路径', C.green, 'left', FONT_SM);
   K.frame(p, '复平面'); K.tickLabels(p); K.axisNames(p, 'Re z', 'Im z');
 }
+function drawSurface3D(ctx, h){
+  K.bg(ctx);
+  var fn = DOMAIN_FUNCS[h.params.fn] || DOMAIN_FUNCS.z2;
+  var R = h.params.zoom || 2.8;
+  var n = 34;
+  var yaw = (h.params.yaw == null ? 35 : h.params.yaw) * Math.PI / 180;
+  var pitch = (h.params.pitch == null ? 55 : h.params.pitch) * Math.PI / 180;
+  var grid = [], zmax = 0.0001, valid = [];
+  for (var i = 0; i <= n; i++) {
+    grid[i] = [];
+    for (var j = 0; j <= n; j++) {
+      var x = -R + 2 * R * i / n, y = -R + 2 * R * j / n;
+      var w = fn.fn([x, y]);
+      var ok = w && isFinite(w[0]) && isFinite(w[1]);
+      var mag = ok ? Math.hypot(w[0], w[1]) : 0;
+      var zz = ok ? Math.log1p(mag) : 0;
+      if (zz > zmax) zmax = zz;
+      grid[i][j] = {x:x, y:y, z:zz, w:w, ok:ok};
+    }
+  }
+  var scale = 150 / Math.max(R, 1);
+  var cx = 320, cy = 290;
+  function proj(x, y, z) {
+    var x1 = x * Math.cos(yaw) - y * Math.sin(yaw);
+    var y1 = x * Math.sin(yaw) + y * Math.cos(yaw);
+    return { sx: cx + x1 * scale, sy: cy + (y1 * Math.cos(pitch) - z * Math.sin(pitch)) * scale, depth: y1 * Math.sin(pitch) + z * Math.cos(pitch) };
+  }
+  // base axes
+  var A = proj(-R, -R, 0), B = proj(R, -R, 0), D = proj(-R, R, 0), Z = proj(0, 0, 1.25);
+  function line3(p1, p2, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width || 1;
+    ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+  }
+  line3(A, B, 'rgba(126,168,140,.45)', 1); line3(A, D, 'rgba(126,168,140,.45)', 1);
+  line3(proj(0,0,0), Z, 'rgba(126,168,140,.45)', 1);
+  var quads = [];
+  for (var ii = 0; ii < n; ii++) {
+    for (var jj = 0; jj < n; jj++) {
+      var q00 = grid[ii][jj], q10 = grid[ii + 1][jj], q11 = grid[ii + 1][jj + 1], q01 = grid[ii][jj + 1];
+      if (!q00.ok && !q10.ok && !q11.ok && !q01.ok) continue;
+      var z00 = q00.z / zmax * 1.25, z10 = q10.z / zmax * 1.25, z11 = q11.z / zmax * 1.25, z01 = q01.z / zmax * 1.25;
+      var P00 = proj(q00.x, q00.y, z00), P10 = proj(q10.x, q10.y, z10), P11 = proj(q11.x, q11.y, z11), P01 = proj(q01.x, q01.y, z01);
+      var arg = q11.ok ? Math.atan2(q11.w[1], q11.w[0]) : 0;
+      var col = hsv(arg * 180 / Math.PI, 0.82, 0.92);
+      quads.push({ p: [P00, P10, P11, P01], d: (P00.depth + P10.depth + P11.depth + P01.depth) / 4, c: col, ok: q11.ok });
+    }
+  }
+  quads.sort(function(a, b){ return b.d - a.d; });
+  for (var k = 0; k < quads.length; k++) {
+    var qd = quads[k], pp = qd.p;
+    ctx.beginPath(); ctx.moveTo(pp[0].sx, pp[0].sy); for (var t = 1; t < 4; t++) ctx.lineTo(pp[t].sx, pp[t].sy); ctx.closePath();
+    ctx.fillStyle = 'rgba(' + qd.c[0] + ',' + qd.c[1] + ',' + qd.c[2] + ',' + (qd.ok ? 0.86 : 0.18) + ')'; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 0.4; ctx.stroke();
+  }
+  ctx.fillStyle = C.green; ctx.font = FONT_SM; ctx.fillText('3D |f(z)|（高度）· 颜色 = arg f(z)', 32, 30);
+  ctx.fillStyle = C.cyan; ctx.font = FONT_SM; ctx.fillText(fn.name + ' · 拖动旋转/俯仰看立体相图', 32, 48);
+}
 function drawGammaHint(ctx, h){
   K.bg(ctx);
   var p = K.makeXY(ctx, 50, 55, 540, 320, -3.8, 5.2, -0.15, 1.2);
@@ -545,6 +602,7 @@ window.visualHintDraw = function(ctx, hint){
   else if (hint.engine === 'winding') drawWindingHint(ctx, hint);
   else if (hint.engine === 'unitcircle') drawUnitCircleHint(ctx, hint);
   else if (hint.engine === 'path') drawPathHint(ctx, hint);
+  else if (hint.engine === 'surface3d') drawSurface3D(ctx, hint);
   else if (hint.engine === 'gamma') drawGammaHint(ctx, hint);
   else if (hint.engine === 'mapping') drawMappingHint(ctx, hint);
   else if (hint.engine === 'laplace') drawLaplaceHint(ctx, hint);
