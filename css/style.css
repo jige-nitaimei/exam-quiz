@@ -325,3 +325,10 @@ button{font:inherit;color:inherit}
 .conf-prompt #confState{font-size:10px;color:var(--green)}
 
 .worked-actions{display:flex;justify-content:flex-end;margin-top:8px}
+
+/* ===== v7: inline visual / training loop ===== */
+.inline-hint{margin:0 0 10px;padding:8px}
+.inline-head{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--green);font-size:11px;margin-bottom:6px}
+#inlineCanvas{display:block;width:100%;height:auto;background:#020b06;border:1px solid var(--line2)}
+.wrong-tip{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.conf-prompt .mini.linklike{color:var(--cyan);border-color:#1c4a55;background:#061b20}
