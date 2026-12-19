@@ -12,19 +12,24 @@
   <script defer src="./data/questions.js"></script>
   <script defer src="./data/questions-v7.js"></script>
   <script defer src="./data/papers.js"></script>
+  <script defer src="./data/basics.js"></script>
+  <script defer src="./data/types.js"></script>
   <script defer src="./data/formulas.js"></script>
   <script defer src="./data/graph.js"></script>
   <script defer src="./data/seed.js"></script>
   <script defer src="./js/worked.js"></script>
   <script defer src="./js/visual-hints.js"></script>
   <script defer src="./js/papers.js"></script>
+  <script defer src="./js/basics.js"></script>
+  <script defer src="./js/types.js"></script>
   <script defer src="./js/app.js"></script>
 </head>
-<body>
+<body data-theme="aurora">
 <div class="crt" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v8.6</span></div>
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v8.7</span></div>
   <div class="topmeta">
+    <button id="themeBtn" class="badge" type="button" title="切换配色">[配色·极光]</button>
     <span id="topStreak" class="badge">STREAK --</span>
     <span id="topAcc" class="badge">ACC --</span>
   </div>
@@ -36,7 +41,8 @@
   <button data-view="visual">[可视化]</button>
   <button data-view="worked">[大题]</button>
   <button data-view="papers">[真题]</button>
-  <button data-view="formula">[公式]</button>
+  <button data-view="types">[题型]</button>
+  <button data-view="formula">[基础]</button>
   <button data-view="wrong">[错题]</button>
   <button data-view="stats">[数据]</button>
 </nav>
@@ -72,7 +78,7 @@
   <section id="view-practice" class="view">
     <div id="practiceSetup">
       <div class="panel">
-        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v8.6</span></div>
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v8.7</span></div>
         <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
           <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
         </div></div>
@@ -231,8 +237,23 @@
     </div>
   </section>
 
+  <!-- TYPES -->
+  <section id="view-types" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; A 卷//题型全览</span><span class="dim">考法 × 思路 × A 卷实例</span></div>
+      <input id="typeSearch" class="input" placeholder="搜索：留数 / 保形 / 拉氏 / 证明 / 积分 ..." autocomplete="off">
+      <div class="chips" id="typeFilters"></div>
+    </div>
+    <div id="typeList"></div>
+  </section>
+
   <!-- FORMULA -->
   <section id="view-formula" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; BASIC//CONCEPTS</span><span class="dim">概念 → 定理 → 用法 → A 卷应用</span></div>
+      <input id="basicSearch" class="input" placeholder="搜索：解析 / 留数 / 级数 / 保形 / 拉氏 ..." autocomplete="off">
+      <div id="basicList"></div>
+    </div>
     <div class="panel">
       <div class="panel-head"><span>&gt; FORMULA//INDEX</span><span class="dim">必背 + 速查</span></div>
       <input id="formulaSearch" class="input" placeholder="搜索：柯西 / 留数 / 拉氏 / 惯量 / 泊松括号 ..." autocomplete="off">
@@ -258,7 +279,7 @@
   <!-- STATS -->
   <section id="view-stats" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v8.6</span></div>
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v8.7</span></div>
       <div class="stat-grid" id="statsCards"></div>
       <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
         <button class="btn" id="btnExport">[ 导出进度 ]</button>
