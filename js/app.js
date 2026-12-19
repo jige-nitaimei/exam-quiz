@@ -80,7 +80,7 @@ function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } ca
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function math(el){
   if (!el || !window.renderMathInElement) return;
-  try { window.renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); } catch(e){}
+  try { window.renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}], throwOnError:false}); } catch(e){}
 }
 function toast(msg){
   var t = $('#toast'); t.textContent = msg; t.hidden = false;
