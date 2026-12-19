@@ -4,7 +4,15 @@ var pstate = {paper:0, question:0, step:0, showAnswer:false};
 function $(s){ return document.querySelector(s); }
 function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function math(el){ if (!el || !window.renderMathInElement) return; try { window.renderMathInElement(el, {delimiters:[{left:'\$\$',right:'\$\$',display:true},{left:'\$',right:'\$',display:false}], throwOnError:false}); } catch(e){} }
+function math(el){ if (!el || !window.renderMathInElement) return; try { window.renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}], throwOnError:false}); } catch(e){} }
+function normalizeFormula(s){
+  s = String(s == null ? '' : s).trim();
+  if (!s) return '';
+  if (/^\$\$[\s\S]*\$\$/.test(s)) return s;
+  if (/^\$[^$]+\$/.test(s)) return '$$' + s.slice(1, -1) + '$$';
+  if (/\$|\\\(|\\\[/.test(s)) return s;
+  return '$$' + s + '$$';
+}
 function papers(){ return window.PAST_PAPERS || []; }
 function curPaper(){ return papers()[pstate.paper] || null; }
 function curQ(){ var p = curPaper(); return p && p.questions ? p.questions[pstate.question] : null; }
@@ -71,19 +79,81 @@ function renderPaperQuestion(){
   var s = steps[pstate.step] || {};
   $('#paperStepLabel').textContent = steps.length ? ('第 ' + (pstate.step + 1) + ' / ' + steps.length + ' 步') : '';
   $('#paperCaption').innerHTML = s.text || '';
-  $('#paperFormula').innerHTML = s.formula || '';
+  $('#paperFormula').innerHTML = normalizeFormula(s.formula);
   math($('#paperCaption')); math($('#paperFormula'));
   $('#paperDots').innerHTML = steps.map(function(_, i){ return '<button class="worked-dot' + (i === pstate.step ? ' on' : '') + '" data-i="' + i + '"></button>'; }).join('');
   $$('#paperDots .worked-dot').forEach(function(b){ b.addEventListener('click', function(){ pstate.step = parseInt(b.dataset.i, 10); renderPaperQuestion(); }); });
   $('#paperPrev').disabled = pstate.step === 0;
   $('#paperNext').textContent = pstate.step < steps.length - 1 ? '[ 下一步 → ]' : '[ 本题完成 ]';
+  var qprev = $('#paperPrevQuestion'), qnext = $('#paperNextQuestion');
+  var p = curPaper(), qs = (p && p.questions) || [];
+  if (qprev) qprev.disabled = pstate.question === 0;
+  if (qnext) qnext.disabled = pstate.question >= qs.length - 1;
+  renderRelated(q);
   drawPaperVisual();
+}
+function renderRelated(q){
+  var box = $('#paperRelated'); if (!box) return;
+  var items = [];
+  papers().forEach(function(p, pi){
+    (p.questions || []).forEach(function(q2, qi){
+      if (q2.ch === q.ch && q2.id !== q.id) items.push({p:p, pi:pi, q:q2, qi:qi});
+    });
+  });
+  if (!items.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = '<div class="paper-related-label">同章其他真题</div>' + items.slice(0, 8).map(function(it){
+    return '<button class="chip" data-p="' + it.pi + '" data-q="' + it.qi + '">' + esc((it.p.title || '') + ' · ' + (it.q.no || '')) + '</button>';
+  }).join('');
+  $$('#paperRelated .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.paper = parseInt(b.dataset.p, 10); pstate.question = parseInt(b.dataset.q, 10); pstate.step = 0; pstate.showAnswer = false; renderPapers(); window.scrollTo({top:0, behavior:'smooth'}); }); });
+}
+function movePaperQuestion(d){
+  var p = curPaper(); if (!p || !p.questions) return;
+  var n = p.questions.length; var ni = pstate.question + d;
+  if (ni < 0 || ni >= n) return;
+  pstate.question = ni; pstate.step = 0; pstate.showAnswer = false; renderPapers();
+}
+function chapterName(ch){
+  var names = {1:'复数与平面点集', 2:'解析函数', 3:'复变函数的积分', 4:'调和函数', 5:'级数展开', 6:'留数与围道', 7:'解析开拓与Γ', 8:'保形变换', 9:'拉普拉斯变换'};
+  return names[ch] || ('第' + ch + '章');
+}
+function renderAnalysis(){
+  var body = $('#paperAnalysisBody'); if (!body) return;
+  var ready = papers().filter(function(p){ return p.questions && p.questions.length; });
+  var total = 0, chCount = {}, secCount = {1:0, 2:0, 3:0};
+  ready.forEach(function(p){
+    p.questions.forEach(function(q){
+      total++; chCount[q.ch] = (chCount[q.ch] || 0) + 1;
+      var s = String(q.no || '').charAt(0); if (secCount[s] !== undefined) secCount[s]++;
+    });
+  });
+  var chRows = '';
+  for (var ch = 1; ch <= 9; ch++) {
+    var n = chCount[ch] || 0, pct = total ? Math.round(n * 100 / total) : 0;
+    chRows += '<div class="pa-row"><span>' + ch + ' ' + chapterName(ch) + '</span><b>' + n + '</b><div class="pa-bar"><i style="width:' + pct + '%"></i></div></div>';
+  }
+  var secRows = '<div class="pa-row"><span>1 基础 / 填空</span><b>' + secCount[1] + '</b></div>' +
+    '<div class="pa-row"><span>2 计算</span><b>' + secCount[2] + '</b></div>' +
+    '<div class="pa-row"><span>3 综合 / 证明</span><b>' + secCount[3] + '</b></div>';
+  body.innerHTML = '<div class="small dim">基于已上线 ' + ready.length + '/' + papers().length + ' 套 A 卷、共 ' + total + ' 题；不含 B 卷。</div>' +
+    '<div class="paper-analysis-grid"><div><div class="pa-title">卷面结构</div>' + secRows + '</div><div><div class="pa-title">章节覆盖</div>' + chRows + '</div></div>' +
+    '<div class="paper-predict"><div class="pa-title">命题规律 / 重点预测</div><ul>' +
+    '<li>基础：复算、对数/三角、C-R 与调和、Taylor/Laurent、奇点分类、Rouché/零点个数。</li>' +
+    '<li>计算：留数定理、围道积分、三角定积分、无穷积分、$|dz|$ 弧长积分。</li>' +
+    '<li>综合：拉普拉斯方程/方程组、保形变换、最大模原理、整函数/多项式估计。</li>' +
+    '<li>7 套 A 卷中反复出现：留数、级数展开、保形变换、Rouché、拉氏、奇点分类；证明题比重不低。</li>' +
+    '</ul></div>';
+  math(body);
 }
 function initPapers(){
   var hb = $('#paperHintBtn'); if (hb) hb.addEventListener('click', function(){ var q = curQ(); var v = hintFor(q); if (q && v && window.openPaperHint) window.openPaperHint(q, v); });
   var show = $('#paperShowAnswer'); if (show) show.addEventListener('click', function(){ pstate.showAnswer = !pstate.showAnswer; renderPaperQuestion(); });
   var prev = $('#paperPrev'); if (prev) prev.addEventListener('click', function(){ if (pstate.step > 0) { pstate.step--; renderPaperQuestion(); } });
   var next = $('#paperNext'); if (next) next.addEventListener('click', function(){ var q = curQ(); if (!q) return; var n = (q.steps || []).length; if (pstate.step < n - 1) { pstate.step++; renderPaperQuestion(); } });
+  var qprev = $('#paperPrevQuestion'); if (qprev) qprev.addEventListener('click', function(){ movePaperQuestion(-1); });
+  var qnext = $('#paperNextQuestion'); if (qnext) qnext.addEventListener('click', function(){ movePaperQuestion(1); });
+  var at = $('#paperAnalysisToggle'); if (at) at.addEventListener('click', function(){ var b = $('#paperAnalysisBody'); if (!b) return; b.hidden = !b.hidden; at.textContent = b.hidden ? '[ 展开 ]' : '[ 收起 ]'; });
+  renderAnalysis();
   renderPapers();
 }
 window.renderPapers = renderPapers;
