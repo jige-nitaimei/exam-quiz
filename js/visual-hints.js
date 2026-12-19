@@ -235,6 +235,17 @@ function drawHarmonicHint(ctx, h){
 function drawAnnulusHint(ctx, h){
   K.bg(ctx);
   var p = K.makePlot(ctx, 50, 45, 530, 330, -3.0, 3.0, -3.0, 3.0);
+  if ((h.params.mode || 'laurent') === 'taylor') {
+    K.plotBase(p); K.fillDisk(p, 0, 0, 1, 'rgba(57,255,20,0.09)'); K.grid(p);
+    K.circle(p, 0, 0, 1, C.cyan, 2);
+    K.dot(p, 1, 0, 5, C.red); K.text(p, 1.1, 0.2, '奇点 z=1', C.red, 'left', FONT_SM);
+    var Rt = h.params.R;
+    K.circle(p, 0, 0, Rt, C.yellow, 1.5, [4,3]);
+    K.text(p, -2.85, 2.8, 'Taylor 收敛圆 |z|<1；虚线半径 r=' + Rt.toFixed(1), C.green, 'left', FONT_SM);
+    K.text(p, -2.85, 2.5, '奇点到原点的距离 = 收敛半径', C.cyan, 'left', FONT_SM);
+    K.frame(p, '复平面'); K.tickLabels(p); K.axisNames(p, 'Re z', 'Im z');
+    return;
+  }
   K.plotBase(p);
   K.fillAnnulus(p, 0, 0, 1, 2, 'rgba(57,255,20,0.09)');
   K.grid(p);
@@ -265,6 +276,59 @@ function drawResidueHint(ctx, h){
   K.text(p, -3.1, 2.95, 'R=' + R.toFixed(1) + (R > 1 ? '：i 在内' : '：i 在外'), C.green, 'left', FONT_SM);
   K.text(p, -1.2, 2.75, '上半圆围道 + 约当引理', C.cyan, 'left', FONT_SM);
   K.frame(p, '复平面（上半平面）');
+}
+function f5(z){
+  var x = z[0], y = z[1];
+  var z2r = x*x - y*y, z2i = 2*x*y;
+  var z4r = z2r*z2r - z2i*z2i, z4i = 2*z2r*z2i;
+  var z5r = z4r*x - z4i*y, z5i = z4r*y + z4i*x;
+  return [z5r + 5*x + 1, z5i + 5*y];
+}
+function drawWindingHint(ctx, h){
+  K.bg(ctx);
+  var R = h.params.R || 1;
+  var l = K.makePlot(ctx, 25, 55, 230, 300, -1.8, 1.8, -1.8, 1.8);
+  K.plotBase(l); K.grid(l);
+  K.circle(l, 0, 0, R, C.cyan, 2);
+  K.arcArrow(l, 0, 0, R, 1.2, C.cyan);
+  K.text(l, -1.65, 1.65, '|z| = ' + R.toFixed(1), C.green, 'left', FONT_SM);
+  K.text(l, -1.65, 1.45, '沿逆时针一圈', C.cyan, 'left', FONT_SM);
+  var curve = [], max = 0, total = 0, prev = null;
+  for (var i = 0; i <= 720; i++) {
+    var t = 2 * Math.PI * i / 720;
+    var w = f5([R * Math.cos(t), R * Math.sin(t)]);
+    curve.push(w); max = Math.max(max, Math.hypot(w[0], w[1]));
+    var a = Math.atan2(w[1], w[0]);
+    if (prev !== null) total += Math.atan2(Math.sin(a - prev), Math.cos(a - prev));
+    prev = a;
+  }
+  var wind = Math.round(total / (2 * Math.PI));
+  var M = Math.max(2, max * 1.05);
+  var r = K.makePlot(ctx, 330, 55, 280, 300, -M, M, -M, M);
+  K.plotBase(r); K.grid(r);
+  K.line(r, curve, C.green, 1.8);
+  K.dot(r, 0, 0, 4, C.yellow);
+  K.text(r, 0.15, 0.25, 'w = 0', C.yellow, 'left', FONT_SM);
+  K.text(r, -M * 0.95, M * 0.92, 'f(z) = z^5 + 5z + 1', C.green, 'left', FONT_SM);
+  K.text(r, -M * 0.95, M * 0.76, 'f(|z|=' + R.toFixed(1) + ') 绕原点 ' + wind + ' 圈', C.cyan, 'left', FONT_SM);
+  K.frame(l, 'z 平面'); K.frame(r, 'w = f(z) 平面');
+  K.axisNames(l, 'Re z', 'Im z'); K.axisNames(r, 'Re w', 'Im w');
+}
+function drawUnitCircleHint(ctx, h){
+  K.bg(ctx);
+  var p = K.makePlot(ctx, 70, 45, 500, 330, -2.7, 2.7, -2.7, 2.7);
+  K.plotBase(p); K.fillDisk(p, 0, 0, 1, 'rgba(57,255,20,0.08)'); K.grid(p);
+  K.circle(p, 0, 0, 1, C.cyan, 2);
+  K.arcArrow(p, 0, 0, 1, 0.6, C.cyan);
+  var inside = h.params.inside, outside = h.params.outside;
+  K.dot(p, inside, 0, 5, C.red); K.text(p, inside + 0.12, 0.18, 'z=' + String(inside), C.red, 'left', FONT_SM);
+  K.dot(p, outside, 0, 5, C.dim); K.text(p, outside + 0.12, 0.18, 'z=' + String(outside), C.dim, 'left', FONT_SM);
+  var th = (h.params.theta || 0) * Math.PI / 180;
+  K.dot(p, Math.cos(th), Math.sin(th), 4, C.yellow);
+  K.text(p, Math.cos(th), Math.sin(th) + 0.18, 'z=e^(iθ)', C.yellow, 'left', FONT_SM);
+  K.text(p, -2.55, 2.55, '单位圆 |z|=1：只取圆内极点', C.green, 'left', FONT_SM);
+  K.text(p, -2.55, 2.35, 'z=e^(iθ)，dθ=dz/(iz)', C.cyan, 'left', FONT_SM);
+  K.frame(p, '复平面'); K.tickLabels(p); K.axisNames(p, 'Re z', 'Im z');
 }
 function drawGammaHint(ctx, h){
   K.bg(ctx);
@@ -390,25 +454,39 @@ function hintForQuestion(q){
   var topic = q.topic || '';
   if (q.ch === 2) return hintDomain(q);
   if (q.ch === 3) {
+    var cR = 2; var cm = (q.q || '').match(/\|z\|\s*=\s*([0-9.]+)/); if (cm) cR = Math.max(0.5, Math.min(3, parseFloat(cm[1])));
     return {engine:'contour', title:'闭路积分与围道', caption:'拖半径 R，看奇点什么时候进入围道。闭路积分只由围道内的奇点贡献。',
-      params:{R:2}, controls:[R('R','围道半径 R',0.5,3,0.1,2)], worked:'cauchy'};
+      params:{R:cR}, controls:[R('R','围道半径 R',0.5,3,0.1,cR)], worked:'cauchy'};
   }
   if (q.ch === 4) {
     return {engine:'harmonic', title:'调和函数与 C-R', caption:'绿色是 u 的等值线，紫色是 v 的等值线，它们在每点正交；这正是 C-R 的几何意义。',
       params:{showV:true, showGrad:false}, controls:[CB('showV','显示 v 等值线',true), CB('showGrad','显示梯度箭头',false)], worked:'harmonic'};
   }
   if (q.ch === 5) {
+    if (/Taylor|收敛半径|收敛圆/.test(topic)) {
+      return {engine:'annulus', title:'Taylor 展开与收敛圆', caption:'奇点 z=1 到展开中心的距离就是收敛半径；圆内才可展开。',
+        params:{mode:'taylor', R:1}, controls:[R('R','虚线半径 r',0.3,2.8,0.1,1)], worked:'taylor'};
+    }
     return {engine:'annulus', title:'级数展开与环域', caption:'环域由奇点决定：虚线半径 r 拖到哪里，展开的合法区域就变了。',
       params:{R:1.5}, controls:[R('R','虚线半径 r',0.3,2.8,0.1,1.5)], worked:'laurent'};
   }
   if (q.ch === 6) {
+    if (/辐角原理|儒歇|零点|代数基本|对数留数/.test(topic)) {
+      return {engine:'winding', title:'辐角原理 / Rouché', caption:'拖半径 R，看 f(z) 的像绕原点几圈；绕数 = 圆内零点数 − 极点数。',
+        params:{R:1}, controls:[R('R','围道半径 R',0.5,1.6,0.1,1)], worked:'rouche'};
+    }
+    if (/三角积分/.test(topic)) {
+      return {engine:'unitcircle', title:'三角积分：单位圆围道', caption:'令 z=e^(iθ)，把 0 到 2π 的三角积分变成单位圆上的闭路积分；只取圆内极点。',
+        params:{inside:-0.5, outside:-2, theta:0}, controls:[R('theta','θ（度）',0,360,10,0)], worked:'trigint'};
+    }
     return {engine:'residue', title:'留数与半圆围道', caption:'拖半径 R，看 z=i 是否被包进围道；留数定理只计算围道内的奇点。',
       params:{R:2.5}, controls:[R('R','围道半径 R',0.5,3.2,0.1,2.5)], worked:'residue'};
   }
   if (q.ch === 7) {
     if (/Γ|Gamma|特殊值|递推|阶乘|零点|极点|反射|Beta/.test(topic)) {
+      var gx = 4; var gm = (q.q || '').match(/(?:Γ|\\Gamma)\((\d+)\)/); if (gm) gx = Math.max(1, Math.min(5, parseInt(gm[1], 10)));
       return {engine:'gamma', title:'Γ 函数：极点与零点', caption:'Γ 在 0,-1,-2,... 有极点；1/Γ 是整函数，在这些点为零。拖 x 看函数值。',
-        params:{x:4}, controls:[R('x','x',-3.5,5,0.1,4)]};
+        params:{x:gx}, controls:[R('x','x',-3.5,5,0.1,gx)]};
     }
     return {engine:'domain', title:'解析开拓与多值性', caption:'用 Log z 的相图看分支/割线：绕原点一圈，辐角变了 2π，函数值不回到原处。',
       params:{fn:'log', zoom:2.8}, controls:[R('zoom','视野 R',1.5,4.5,0.1,2.8)]};
@@ -445,6 +523,8 @@ window.visualHintDraw = function(ctx, hint){
   else if (hint.engine === 'harmonic') drawHarmonicHint(ctx, hint);
   else if (hint.engine === 'annulus') drawAnnulusHint(ctx, hint);
   else if (hint.engine === 'residue') drawResidueHint(ctx, hint);
+  else if (hint.engine === 'winding') drawWindingHint(ctx, hint);
+  else if (hint.engine === 'unitcircle') drawUnitCircleHint(ctx, hint);
   else if (hint.engine === 'gamma') drawGammaHint(ctx, hint);
   else if (hint.engine === 'mapping') drawMappingHint(ctx, hint);
   else if (hint.engine === 'laplace') drawLaplaceHint(ctx, hint);
