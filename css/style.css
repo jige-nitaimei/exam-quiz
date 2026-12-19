@@ -338,6 +338,6 @@ button{font:inherit;color:inherit}
 .paper-question{font-size:14px;line-height:1.9;background:#040906;border-left:4px solid var(--cyan);padding:8px 10px;margin:6px 0}
 .paper-answer{font-size:13px;line-height:1.9;background:#06110b;border-left:4px solid var(--green);padding:8px 10px;margin:6px 0}
 .paper-ans-label{color:var(--green);font-size:11px;margin-bottom:3px}
-.paper-answer-actions{display:flex;justify-content:flex-end;margin-top:4px}
+.paper-answer-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
 
 .paper-note{font-size:12px;line-height:1.8;background:#1a0d04;border-left:4px solid var(--yellow);padding:8px 10px;margin:6px 0;color:#ffd48a}
