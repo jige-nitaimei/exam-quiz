@@ -355,3 +355,13 @@ button{font:inherit;color:inherit}
 .paper-related .chip{font-size:11px;margin:3px 4px 0 0}
 .paper-qnav{display:flex;gap:6px;justify-content:space-between;margin-top:8px}
 @media (max-width:640px){.paper-analysis-grid{grid-template-columns:1fr}}
+
+.paper-marks{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12px}
+.paper-mark.on{background:#0d3a1c;border-color:var(--green);color:var(--green)}
+.paper-mark[data-mark="shaky"].on{background:#3a2c08;border-color:var(--yellow);color:var(--yellow)}
+.paper-mark[data-mark="wrong"].on{background:#3a0e19;border-color:var(--bad);color:var(--bad)}
+
+.paper-guide b{color:var(--green)}
+.paper-guide{margin-top:8px;font-size:12px;line-height:1.8}
+.paper-guide ul{margin:4px 0 0 18px;padding:0}
+.paper-mark[data-mark="known"].on{background:#0d3a1c}
