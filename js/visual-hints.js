@@ -105,6 +105,16 @@ function gammaReal(x){
   var t = x + g + 0.5;
   return Math.sqrt(2 * Math.PI) * Math.pow(t, x + 0.5) * Math.exp(-t) * a;
 }
+function extractComplex(text){
+  var t = String(text || '').replace(/\\/g, '').replace(/\s+/g, '');
+  var m = t.match(/([+-]?\d+(?:\.\d+)?)([+-])(\d+(?:\.\d+)?)i/);
+  if (m) return {re:parseFloat(m[1]), im:parseFloat(m[2] + m[3])};
+  m = t.match(/([+-]?\d+(?:\.\d+)?)([+-])i/);
+  if (m) return {re:parseFloat(m[1]), im:parseFloat(m[2] + '1')};
+  m = t.match(/(^|[^a-zA-Z])([+-]?)i($|[^a-zA-Z])/);
+  if (m) return {re:0, im:(m[2] === '-' ? -1 : 1)};
+  return null;
+}
 function invGamma(x){
   if (x <= 0 && Math.abs(x - Math.round(x)) < 1e-9) return 0;
   var g = gammaReal(x);
@@ -365,8 +375,11 @@ function hintArgand(q){
     return {engine:'argand', title:'点集与区域', caption:'拖半径和角度，看区域的边界：圆、扇形环、开闭边界。',
       params:{mode:'region', r1:1, r2:2, a1:45, a2:60}, controls:[R('r1','内半径',0.3,2,0.1,1), R('r2','外半径',1,3,0.1,2), R('a1','起始角（度）',0,90,5,45), R('a2','终止角（度）',30,180,5,60)]};
   }
+  var zc = extractComplex(q.q || '');
+  var r0 = zc ? Math.round(Math.hypot(zc.re, zc.im) * 100) / 100 : 1.6;
+  var th0 = zc ? Math.round(Math.atan2(zc.im, zc.re) * 180 / Math.PI) : 35;
   return {engine:'argand', title:'点、模与辐角', caption:'拖 r 和 θ 看点怎么走；模是到原点的距离，辐角是转过的角度。',
-    params:{mode:'point', r:1.6, theta:35, showConj:/共轭/.test(topic)}, controls:[R('r','模 r',0.2,3,0.1,1.6), R('theta','辐角 θ（度）',-180,180,5,35), CB('showConj','显示共轭 z̄',/共轭/.test(topic))]};
+    params:{mode:'point', r:r0, theta:th0, showConj:/共轭/.test(topic)}, controls:[R('r','模 r',0.2,3,0.01,r0), R('theta','辐角 θ（度）',-180,180,1,th0), CB('showConj','显示共轭 z̄',/共轭/.test(topic))]};
 }
 function hintDomain(q){
   var fn = pickDomainFunc(q);
