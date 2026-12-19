@@ -441,8 +441,111 @@ PROBLEMS.push({
   }
 });
 
+function workedHint(ctx, hint){
+  if (window.visualHintDraw) window.visualHintDraw(ctx, hint);
+}
+PROBLEMS.push({
+  id:'roots', short:'方根与几何', title:'复数的方根与几何',
+  meta:'复变 · 第1章 · 大题',
+  problem:'求方程 $z^3=-i$ 的全部根，并说明它们在复平面上的位置。',
+  ch:1,
+  steps:[
+    {text:'先把右边写成指数形式：$-i$ 的模是 1，辐角是 $-\\pi/2$。', formula:'$-i=e^{-i\\pi/2}$。'},
+    {text:'开三次方：模开三次方，辐角除以 3；再加 $2k\\pi$ 得到三个根。', formula:'$z_k=e^{i(-\\pi/6+2k\\pi/3)},\\quad k=0,1,2$。'},
+    {text:'三个根模都为 1，辐角依次相差 $2\\pi/3$；它们绕原点等角分布。', formula:'$|z_k|=1,\\qquad \\arg z_{k+1}-\\arg z_k=\\frac{2\\pi}{3}$。'},
+    {text:'图中把 $z^3=-i$ 的三个根画在单位圆上；原点处没有根。具体写代数形式时再展开即可。', formula:'$z_k=\\cos(-\\pi/6+2k\\pi/3)+i\\sin(-\\pi/6+2k\\pi/3)$。'}
+  ],
+  draw:function(ctx, step){
+    if (!window.visualHintDraw) { bg(ctx); return; }
+    if (step === 0) workedHint(ctx, {engine:'argand', params:{mode:'point', r:1, theta:-90, showConj:false}});
+    else workedHint(ctx, {engine:'argand', params:{mode:'roots', n:3, rot:270}});
+  }
+});
+PROBLEMS.push({
+  id:'taylor', short:'Taylor 收敛圆', title:'Taylor 展开与收敛半径',
+  meta:'复变 · 第5章 · 大题',
+  problem:'把 $f(z)=\\frac1{z-1}$ 在 $z=0$ 处展开成 Taylor 级数，并求收敛半径。',
+  ch:5,
+  param:{label:'查看半径 r', min:0.3, max:2.5, step:0.1, value:1, note:function(v){ return v < 1 ? '在收敛圆内' : v === 1 ? '收敛圆边界' : '超出收敛圆，级数发散'; }},
+  steps:[
+    {text:'展开中心是 0；最近的奇点是 $z=1$，距离为 1，所以收敛半径 $R=1$。', formula:'$R=|1-0|=1$。'},
+    {text:'在 $|z|<1$ 内利用几何级数：$\\frac1{1-z}=1+z+z^2+\\cdots$；前面的负号不要丢。', formula:'$\\frac1{z-1}=-\\frac1{1-z}=-\\sum_{n=0}^{\\infty}z^n$。'},
+    {text:'逐项写出前几项，确认只在 $|z|<1$ 内成立；在圆外不能跨过奇点 $z=1$。', formula:'$\\frac1{z-1}=-1-z-z^2-z^3-\\cdots,\\qquad |z|<1$。'},
+    {text:'拖动半径看：虚线圆一直在奇点 $z=1$ 的左边；一旦越过 $z=1$，展开就失效。', formula:'$R=1,\\qquad \\text{奇点 }z=1$。'}
+  ],
+  draw:function(ctx, step, param){
+    workedHint(ctx, {engine:'annulus', params:{mode:'taylor', R:param || 1}});
+  }
+});
+PROBLEMS.push({
+  id:'trigint', short:'三角积分', title:'三角积分：单位圆 + 留数',
+  meta:'复变 · 第6章 · 大题',
+  problem:'计算 $I=\\int_0^{2\\pi}\\frac{d\\theta}{5+4\\cos\\theta}$。',
+  ch:6,
+  param:{label:'θ（度）', min:0, max:360, step:10, value:0, note:function(v){ return 'z=e^(iθ)，θ=' + v + '°'; }},
+  steps:[
+    {text:'令 $z=e^{i\\theta}$，则 $d\\theta=\\frac{dz}{iz}$，$\\cos\\theta=\\frac12(z+z^{-1})$。积分路径变成单位圆。', formula:'$z=e^{i\\theta},\\quad d\\theta=\\frac{dz}{iz},\\quad \\cos\\theta=\\frac{z+z^{-1}}2$。'},
+    {text:'代入分母：$5+4\\cos\\theta=5+2(z+z^{-1})=\\frac{(2z+1)(z+2)}z$。', formula:'$5+4\\cos\\theta=\\frac{(2z+1)(z+2)}z$。'},
+    {text:'消去 $z$ 后得到单位圆上的积分；奇点在 $z=-1/2$（圆内）和 $z=-2$（圆外）。', formula:'$I=\\oint_{|z|=1}\\frac{dz}{i(2z+1)(z+2)}$。'},
+    {text:'只取圆内奇点 $z=-1/2$。算留数：$\\operatorname{Res}_{z=-1/2}\\frac1{i(2z+1)(z+2)}=\\frac1{3i}$。', formula:'$\\operatorname{Res}=\\frac1{3i}$。'},
+    {text:'用留数定理：$I=2\\pi i\\cdot\\frac1{3i}=\\frac{2\\pi}{3}$。单位圆内的极点才贡献。', formula:'$I=\\frac{2\\pi}{3}$。'}
+  ],
+  draw:function(ctx, step, param){
+    workedHint(ctx, {engine:'unitcircle', params:{inside:-0.5, outside:-2, theta:param || 0}});
+  }
+});
+PROBLEMS.push({
+  id:'rouche', short:'Rouché 零点', title:'辐角原理 / Rouché：零点在不在圈里',
+  meta:'复变 · 第6章 · 大题',
+  problem:'证明 $f(z)=z^5+5z+1$ 在 $|z|<1$ 内恰有 1 个零点。',
+  ch:6,
+  param:{label:'围道半径 R', min:0.5, max:1.6, step:0.1, value:1, note:function(v){ return 'R=1 是题目围道；拖 R 看绕数变化'; }},
+  steps:[
+    {text:'在 $|z|=1$ 上比较两项：$|5z|=5$，而 $|z^5+1|\\le |z|^5+1=2<5$。', formula:'$|5z|=5,\\qquad |z^5+1|\\le 2$。'},
+    {text:'Rouché 定理：$f(z)=5z+(z^5+1)$ 与 $5z$ 在 $|z|<1$ 内的零点个数相同。', formula:'$f=5z+(z^5+1),\\quad |5z|>|z^5+1|\\ \\text{ on }|z|=1$。'},
+    {text:'$5z$ 在 $|z|<1$ 内只有 $z=0$ 一个零点，所以 $f$ 也恰有 1 个零点。', formula:'$Z_f=Z_{5z}=1$。'},
+    {text:'右图是 $f(e^{i\\theta})$ 的像：它绕原点 1 圈，绕数 = 圆内零点数 − 极点数（这里没有极点）。', formula:'$\\Delta\\arg f=2\\pi\\cdot 1$。'}
+  ],
+  draw:function(ctx, step, param){
+    workedHint(ctx, {engine:'winding', params:{R:param || 1}});
+  }
+});
+PROBLEMS.push({
+  id:'gamma', short:'Γ 函数', title:'Γ 函数的递推与极点',
+  meta:'复变 · 第7章 · 大题',
+  problem:'利用递推公式计算 $\\Gamma(5)$，并说明 $\\Gamma(z)$ 的极点与零点情况。',
+  ch:7,
+  param:{label:'x', min:1, max:5, step:1, value:5, note:function(v){ return '1/Γ(5)=1/24；拖 x 看 1/Γ(x)'; }},
+  steps:[
+    {text:'Gamma 函数的递推：$\\Gamma(z+1)=z\\Gamma(z)$。从 $\\Gamma(5)$ 不断往下拆。', formula:'$\\Gamma(z+1)=z\\Gamma(z)$。'},
+    {text:'$\\Gamma(5)=4\\Gamma(4)=4\\cdot3\\Gamma(3)=\\cdots=4!=24$。', formula:'$\\Gamma(5)=4!=24$。'},
+    {text:'$\\Gamma$ 在非正整数 $0,-1,-2,\\ldots$ 有极点；$1/\\Gamma$ 是整函数，所以 $\\Gamma$ 没有零点。', formula:'$\\Gamma$ 极点：$z=0,-1,-2,\\ldots;\\qquad \\Gamma(z)\\ne0$。'},
+    {text:'图中红线是 $1/\\Gamma(x)$；红点在 0 处，对应 $\\Gamma$ 的极点。拖动 x 看函数值。', formula:'$1/\\Gamma(5)=1/24$。'}
+  ],
+  draw:function(ctx, step, param){
+    workedHint(ctx, {engine:'gamma', params:{x:param || 5}});
+  }
+});
+PROBLEMS.push({
+  id:'joukowski', short:'Joukowski', title:'Joukowski 映射：圆 → 线段',
+  meta:'复变 · 第8章 · 大题',
+  problem:'讨论 $w=\\frac12(z+z^{-1})$ 把单位圆 $|z|=1$ 映成什么，并说明 $|z|>1$ 的像。',
+  ch:8,
+  param:{label:'θ（度）', min:0, max:360, step:10, value:40, note:function(v){ return '单位圆上的点 z=e^(iθ)'; }},
+  steps:[
+    {text:'令 $z=e^{i\\theta}$，则 $w=\\frac12(e^{i\\theta}+e^{-i\\theta})=\\cos\\theta$。', formula:'$w=\\cos\\theta\\in[-1,1]$。'},
+    {text:'单位圆 $|z|=1$ 被映成实轴上的线段 $[-1,1]$；并且圆上关于实轴对称的两点映到同一点。', formula:'$z=e^{i\\theta}\\mapsto w=\\cos\\theta$。'},
+    {text:'$|z|>1$ 的外部区域单叶地映成去掉线段 $[-1,1]$ 的平面；这是 Joukowski 的经典结论。', formula:'$|z|>1\\ \\xrightarrow{\\text{单叶}}\\ \\mathbb C\\setminus[-1,1]$。'},
+    {text:'拖动 θ 看点：左图在单位圆上转，右图沿线段 $[-1,1]$ 滑动。', formula:'$w=\\frac12(z+z^{-1})$。'}
+  ],
+  draw:function(ctx, step, param){
+    workedHint(ctx, {engine:'mapping', params:{mode:'joukowski', theta:param || 40}});
+  }
+});
 window.WORKED_KIT = {W:W,H:H,C:C,FONT:FONT,FONT_SM:FONT_SM,bg:bg,makePlot:makePlot,makeXY:makeXY,plotBase:plotBase,grid:grid,frame:frame,tickLabels:tickLabels,axisNames:axisNames,line:line,circle:circle,arc:arc,dot:dot,text:text,arrow:arrow,arcArrow:arcArrow,fillDisk:fillDisk,fillAnnulus:fillAnnulus,fillExterior:fillExterior,fillRightHalf:fillRightHalf,pole:pole,clipRect:clipRect};
-var ORDER = ['harmonic','cauchy','laurent','residue','mobius','laplace'];
+var ORDER = ['roots','harmonic','cauchy','taylor','laurent','residue','trigint','rouche','gamma','mobius','joukowski','laplace'];
+var CH_MAP = {harmonic:4,cauchy:3,laurent:5,residue:6,mobius:8,laplace:9,roots:1,taylor:5,trigint:6,rouche:6,gamma:7,joukowski:8};
+PROBLEMS.forEach(function(p){ if (p.ch == null) p.ch = CH_MAP[p.id]; });
 PROBLEMS.sort(function(a,b){ return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
 window.WORKED_PROBLEMS = PROBLEMS;
 window.WORKED_DRAW = function(ctx, problem, step, param){
