@@ -14,6 +14,7 @@
   <script defer src="./data/papers.js"></script>
   <script defer src="./data/basics.js"></script>
   <script defer src="./data/types.js"></script>
+  <script defer src="./data/gallery.js"></script>
   <script defer src="./data/formulas.js"></script>
   <script defer src="./data/graph.js"></script>
   <script defer src="./data/seed.js"></script>
@@ -22,12 +23,13 @@
   <script defer src="./js/papers.js"></script>
   <script defer src="./js/basics.js"></script>
   <script defer src="./js/types.js"></script>
+  <script defer src="./js/gallery.js"></script>
   <script defer src="./js/app.js"></script>
 </head>
 <body data-theme="aurora">
 <div class="crt" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v8.7</span></div>
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v8.8</span></div>
   <div class="topmeta">
     <button id="themeBtn" class="badge" type="button" title="切换配色">[配色·极光]</button>
     <span id="topStreak" class="badge">STREAK --</span>
@@ -42,6 +44,7 @@
   <button data-view="worked">[大题]</button>
   <button data-view="papers">[真题]</button>
   <button data-view="types">[题型]</button>
+  <button data-view="gallery">[图像]</button>
   <button data-view="formula">[基础]</button>
   <button data-view="wrong">[错题]</button>
   <button data-view="stats">[数据]</button>
@@ -78,7 +81,7 @@
   <section id="view-practice" class="view">
     <div id="practiceSetup">
       <div class="panel">
-        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v8.7</span></div>
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v8.8</span></div>
         <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
           <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
         </div></div>
@@ -214,7 +217,8 @@
       <div class="paper-question" id="paperQuestion"></div>
       <div class="paper-answer" id="paperAnswer" hidden></div>
       <div class="paper-note" id="paperNote" hidden></div>
-      <div class="paper-answer-actions"><button class="mini" id="paperSelfTest">[ 自测：隐藏解答 ]</button><button class="mini" id="paperHintBtn">[ 互动图解 ]</button><button class="mini" id="paperShowAnswer">[ 显示答案 ]</button></div>
+      <div class="paper-answer-actions"><button class="mini" id="paperSelfTest">[ 自测：隐藏解答 ]</button><button class="mini" id="paperViewBtn" hidden>[ 换视角 ]</button><button class="mini" id="paperCoachBtn">[ 教练提示 ]</button><button class="mini" id="paperHintBtn">[ 互动图解 ]</button><button class="mini" id="paperShowAnswer">[ 显示答案 ]</button></div>
+      <div class="paper-coach" id="paperCoach" hidden></div>
       <div class="paper-marks" id="paperMarks"><span>这道题：</span><button class="mini paper-mark" data-mark="known">[ 真会 ]</button><button class="mini paper-mark" data-mark="shaky">[ 半熟 ]</button><button class="mini paper-mark" data-mark="wrong">[ 错 ]</button><span class="small dim" id="paperMarkInfo"></span></div>
       <div class="paper-related" id="paperRelated" hidden></div>
       <div class="paper-qnav"><button class="btn" id="paperPrevQuestion">[ ← 上一题 ]</button><button class="btn" id="paperNextQuestion">[ 下一题 → ]</button></div>
@@ -245,6 +249,22 @@
       <div class="chips" id="typeFilters"></div>
     </div>
     <div id="typeList"></div>
+  </section>
+
+  <!-- FORMULA -->
+  <section id="view-gallery" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; 图像//直觉库</span><span class="dim">基础枚举 · 22 张</span></div>
+      <div class="chips" id="galleryList"></div>
+    </div>
+    <div class="panel">
+      <div id="galleryTitle" class="paper-qtitle"></div>
+      <div class="worked-stage"><canvas id="galleryCanvas" width="640" height="420"></canvas></div>
+      <div class="worked-caption" id="gallerySee"></div>
+      <div class="paper-note" id="galleryAvoid"></div>
+      <div class="paper-related" id="galleryExamples"></div>
+      <div class="paper-answer-actions"><button class="mini" id="galleryOpen">[ 互动全屏 ]</button></div>
+    </div>
   </section>
 
   <!-- FORMULA -->
@@ -279,7 +299,7 @@
   <!-- STATS -->
   <section id="view-stats" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v8.7</span></div>
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v8.8</span></div>
       <div class="stat-grid" id="statsCards"></div>
       <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
         <button class="btn" id="btnExport">[ 导出进度 ]</button>
