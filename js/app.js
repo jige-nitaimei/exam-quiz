@@ -23,6 +23,16 @@ var graphCourse = 'complex';
 var toastTimer = null;
 var importMode = 'replace';
 var workedIdx = 0;
+var THEMES = [{id:'aurora',name:'极光'},{id:'ember',name:'琥珀'},{id:'violet',name:'紫电'},{id:'mint',name:'薄荷'}];
+var currentTheme = 'aurora';
+function applyTheme(id, announce){
+  var found = THEMES.filter(function(t){ return t.id === id; })[0] || THEMES[0];
+  currentTheme = found.id;
+  document.body.setAttribute('data-theme', found.id);
+  try { localStorage.setItem('exam_quiz_theme', found.id); } catch(e){}
+  var b = $('#themeBtn'); if (b) b.textContent = '[配色·' + found.name + ']';
+  if (announce) toast('配色已切换：' + found.name);
+}
 var workedStep = 0;
 var workedParamValue = null;
 var hintState = null;
@@ -1179,6 +1189,9 @@ function updateVisualCoverage(){
   el.textContent = '图解入口：复变 ' + covered + '/' + complex.length + ' 题 · ' + coveredTopics + '/' + totalTopics + ' 个小类（规则绑定）· ' + Object.keys(engines).length + ' 类引擎 · ' + Object.keys(types).length + '/3 题型；理力 0/' + mech.length + '（本轮先不做）';
 }
 function init(){
+  try { currentTheme = localStorage.getItem('exam_quiz_theme') || 'aurora'; } catch(e) { currentTheme = 'aurora'; }
+  applyTheme(currentTheme, false);
+  var themeBtn = $('#themeBtn'); if (themeBtn) themeBtn.addEventListener('click', function(){ var i = 0; THEMES.forEach(function(t, k){ if (t.id === currentTheme) i = k; }); applyTheme(THEMES[(i + 1) % THEMES.length].id, true); });
   if (!BANK.length) {
     $('#homeStats').innerHTML = '<div class="panel small bad">题库未加载：请检查 data/questions.js</div>';
   }
