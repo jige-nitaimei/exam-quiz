@@ -179,9 +179,13 @@ function drawContour(ctx, h){
   K.fillDisk(p, 0, 0, R, 'rgba(57,255,20,0.06)');
   K.circle(p, 0, 0, R, C.cyan, 2.2);
   K.arcArrow(p, 0, 0, R, 0.7, C.cyan); K.arcArrow(p, 0, 0, R, 2.5, C.cyan);
-  K.dot(p, 1, 0, 5, C.red); K.text(p, 1.1, 0.2, 'z=1', C.red, 'left', FONT_SM);
-  K.dot(p, -1, 0, 5, C.red); K.text(p, -1.1, 0.2, 'z=-1', C.red, 'left', FONT_SM);
-  var inside = (R > 1 ? 2 : 0);
+  var poles = h.params.poles || [{x:1,y:0,label:'z=1'},{x:-1,y:0,label:'z=-1'}];
+  var inside = 0;
+  poles.forEach(function(po){
+    K.dot(p, po.x, po.y, 5, C.red);
+    K.text(p, po.x + 0.12, po.y + 0.2, po.label || 'pole', C.red, 'left', FONT_SM);
+    if (Math.hypot(po.x, po.y) < R) inside++;
+  });
   K.text(p, -2.9, 2.85, '|z| = R = ' + R.toFixed(1) + '，内部红点数：' + inside, C.green, 'left', FONT_SM);
   K.text(p, -2.9, 2.55, '闭路积分只“看见”围道内的奇点', C.cyan, 'left', FONT_SM);
   K.frame(p, '复平面'); K.tickLabels(p); K.axisNames(p, 'Re z', 'Im z');
@@ -393,19 +397,22 @@ function drawMappingHint(ctx, h){
 }
 function drawLaplaceHint(ctx, h){
   K.bg(ctx);
+  var conv = (h.params.mode === 'conv');
+  var ymax = conv ? 13.5 : 2.4;
   var p = K.makePlot(ctx, 25, 68, 220, 275, -1.7, 1.7, -1.8, 1.8);
-  var q = K.makeXY(ctx, 285, 72, 330, 270, 0, 4*Math.PI, -0.4, 2.4);
+  var q = K.makeXY(ctx, 285, 72, 330, 270, 0, 4*Math.PI, -0.4, ymax);
   K.plotBase(p); K.plotBase(q); K.grid(p); K.grid(q);
   K.dot(p, 0, 0, 5, C.yellow); K.dot(p, 0, 1, 5, C.red); K.dot(p, 0, -1, 5, C.red);
+  if (conv) K.circle(p, 0, 0, 0.18, C.yellow, 1.4, [3,2]);
   K.text(p, -1.55, 1.55, 'Y(p) 的极点', C.yellow, 'left', FONT_SM);
   var pts = [];
-  for (var t = 0; t <= 4*Math.PI; t += 0.04) pts.push([t, 1 - Math.cos(t)]);
+  for (var t = 0; t <= 4*Math.PI; t += 0.04) pts.push([t, conv ? (t - Math.sin(t)) : (1 - Math.cos(t))]);
   K.line(q, pts, C.green, 2.2);
-  var tv = h.params.t, yv = 1 - Math.cos(tv);
-  K.line(q, [[tv,-0.4],[tv,2.4]], 'rgba(255,60,172,0.30)', 1, [3,3]);
+  var tv = h.params.t, yv = conv ? (tv - Math.sin(tv)) : (1 - Math.cos(tv));
+  K.line(q, [[tv,-0.4],[tv,ymax]], 'rgba(255,60,172,0.30)', 1, [3,3]);
   K.dot(q, tv, yv, 5, C.mag);
-  K.text(q, 0.2, 2.22, 'y(t)=1-cos t', C.green, 'left', FONT_SM);
-  K.text(q, 0.2, 0.3, 't=' + tv.toFixed(1) + '，y=' + yv.toFixed(2), C.mag, 'left', FONT_SM);
+  K.text(q, 0.2, ymax * 0.93, conv ? 'y(t)=t-sin t' : 'y(t)=1-cos t', C.green, 'left', FONT_SM);
+  K.text(q, 0.2, conv ? 0.7 : 0.3, 't=' + tv.toFixed(1) + '，y=' + yv.toFixed(2), C.mag, 'left', FONT_SM);
   K.frame(p, 'p 平面'); K.frame(q, 't 时域');
   K.tickLabels(p); K.axisNames(p, 'Re p', 'Im p'); K.axisNames(q, 't', 'y');
 }
