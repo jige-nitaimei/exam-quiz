@@ -390,3 +390,13 @@ body[data-theme="aurora"] .brand,body[data-theme="ember"] .brand,body[data-theme
 .tc-row ul{margin:2px 0 0 18px;padding:0}
 .tc-head .tc-tag{margin-left:auto}
 @media (max-width:640px){.bc-src{margin-left:0;width:100%}}
+
+.paper-coach{font-size:12px;line-height:1.8;background:#12100a;border-left:4px solid var(--yellow);padding:8px 10px;margin:6px 0}
+.paper-coach ol{margin:4px 0 4px 20px;padding:0}
+.coach-hint{color:var(--green2);border-top:1px dashed var(--line2);margin-top:5px;padding-top:5px}
+
+#galleryCanvas{width:100%;height:auto;max-width:800px;display:block;margin:0 auto}
+#galleryList .chip{font-size:11px}
+#gallerySee{margin-top:8px}
+#galleryAvoid{margin-top:6px}
+#galleryExamples{margin-top:6px}
