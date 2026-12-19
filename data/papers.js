@@ -178,11 +178,33 @@ window.PAST_PAPERS = [
         "note": "易错：$z=2$ 是二阶极点而非三阶（$\\sin(z-2)$ 约掉一阶）；$z=5$ 是分子零点，不是奇点。",
         "ch": 5,
         "visual": {
-          "engine": "domain",
+          "engine": "surface3d",
           "params": {
             "fn": "e1z",
-            "zoom": 2.8
-          }
+            "zoom": 2.8,
+            "yaw": 35,
+            "pitch": 55
+          },
+          "controls": [
+            {
+              "type": "range",
+              "key": "yaw",
+              "label": "水平旋转",
+              "min": 0,
+              "max": 360,
+              "step": 5,
+              "value": 35
+            },
+            {
+              "type": "range",
+              "key": "pitch",
+              "label": "俯仰角",
+              "min": 20,
+              "max": 80,
+              "step": 2,
+              "value": 55
+            }
+          ]
         }
       },
       {
@@ -1610,7 +1632,7 @@ window.PAST_PAPERS = [
             "formula": "z=2\\mapsto \\zeta=\\frac12\\mapsto\\eta=0\\mapsto w=1,\\qquad z=1\\mapsto\\zeta=1\\mapsto\\eta=\\frac{i\\pi}{4}\\mapsto w=e^{i\\pi/4}."
           }
         ],
-        "note": "原卷为 $\\left|z-\\frac12\\right|>\\frac12$ 且 $|z-1|<1$（已对照 PDF 确认）。若误读成 $\\left|\\frac{z-1}{2}\\right|>\\frac12$（即 $|z-1|>1$）与 $|z-1|<1$，区域为空集，说明该读法有误。$D$ 在 $z=0$ 有尖点，单个分式线性变换不能把它映成扇形，必须再复合指数函数。",
+        "note": "原卷为 $\\left|z-\\frac12\\right|>\\frac12$ 且 $|z-1|<1$（已对照 PDF 确认）。若误读成 $\\left|\\frac{z-1}{2}\\right|>\\frac12$（即 $|z-1|>1$）与 $|z-1|<1$，区域为空集，说明该读法有误。$D$ 在 $z=0$ 有尖点，单个分式线性变换不能把它映成扇形，必须再复合指数函数。保形变换不唯一：例如把得到的 $w$ 再乘任意正实数 $c>0$，$cw$ 仍把 $D$ 映为 $G$。",
         "ch": 8
       },
       {
@@ -2180,9 +2202,630 @@ window.PAST_PAPERS = [
     "year": "2021-2022",
     "track": "A",
     "title": "2021-2022 A",
-    "meta": "USTC 复变 A",
-    "status": "todo",
-    "questions": []
+    "meta": "USTC 复变 A · 19 题 · 原卷无答案，解答为本站补充",
+    "status": "ready",
+    "questions": [
+      {
+        "id": "A2122-1-1",
+        "no": "1(1)",
+        "topic": "复对数的主值",
+        "question": "填空：$\\operatorname{Ln}\\dfrac{1+i}{\\sqrt2}=$ ______。",
+        "answer": "$i\\dfrac{\\pi}{4}$。",
+        "steps": [
+          {
+            "text": "将复数化为指数形式：$\\dfrac{1+i}{\\sqrt2}=\\cos\\dfrac{\\pi}{4}+i\\sin\\dfrac{\\pi}{4}=e^{i\\pi/4}$。",
+            "formula": "\\frac{1+i}{\\sqrt2}=e^{i\\pi/4},\\qquad \\left|e^{i\\pi/4}\\right|=1,\\qquad \\arg=\\frac{\\pi}{4}."
+          },
+          {
+            "text": "按主值定义 $\\operatorname{Ln}z=\\ln|z|+i\\arg z$，其中 $\\arg z\\in(-\\pi,\\pi)$。",
+            "formula": "\\operatorname{Ln}z=\\ln|z|+i\\arg z,\\qquad \\arg z\\in(-\\pi,\\pi)."
+          },
+          {
+            "text": "代入 $|z|=1,\\ \\arg z=\\dfrac{\\pi}{4}$，得",
+            "formula": "\\operatorname{Ln}\\frac{1+i}{\\sqrt2}=\\ln 1+i\\frac{\\pi}{4}=\\frac{\\pi i}{4}."
+          }
+        ],
+        "note": "约定说明：本题按教材通常约定 $\\operatorname{Ln}$ 为主值；若把 $\\operatorname{Ln}$ 理解为多值对数，则全部值为 $i\\left(\\dfrac{\\pi}{4}+2k\\pi\\right),\\ k\\in\\mathbb Z$。",
+        "ch": 1,
+        "visual": {
+          "engine": "domain",
+          "params": {
+            "fn": "log",
+            "zoom": 2.8
+          }
+        }
+      },
+      {
+        "id": "A2122-1-2",
+        "no": "1(2)",
+        "topic": "分式线性变换下圆周的像",
+        "question": "曲线 $|z-1|=1$ 在函数 $f(z)=\\dfrac1z$ 下的像为（写出表达式）______。",
+        "answer": "直线 $\\operatorname{Re}w=\\dfrac12$，即 $w=\\dfrac12+iy\\ (y\\in\\mathbb R)$。",
+        "steps": [
+          {
+            "text": "令 $w=\\dfrac1z$，则 $z=\\dfrac1w$（$z\\ne0$）。代入曲线方程：",
+            "formula": "\\left|\\frac1w-1\\right|=1."
+          },
+          {
+            "text": "两边乘以 $|w|$，得 $|1-w|=|w|$。写 $w=u+iv$：",
+            "formula": "(1-u)^2+v^2=u^2+v^2."
+          },
+          {
+            "text": "展开消去 $u^2+v^2$，得 $1-2u=0$，即 $u=\\dfrac12$。圆周上的 $z=0$ 对应 $w=\\infty$，有限部分就是整条直线。",
+            "formula": "1-2u=0\\ \\Longrightarrow\\ u=\\frac12,\\qquad \\operatorname{Re}w=\\frac12."
+          }
+        ],
+        "note": "圆周过原点，故在扩充复平面上像为过无穷远点的直线；有限平面上表达式为 $\\operatorname{Re}w=\\dfrac12$。",
+        "ch": 8
+      },
+      {
+        "id": "A2122-1-3",
+        "no": "1(3)",
+        "topic": "解析函数与柯西–黎曼方程",
+        "question": "若函数 $f(z)=my^{3}+nx^{2}y+i(x^{3}+lxy^{2})$ 是复平面上的解析函数，则实常数 $m,n,l$ 分别为 ______。",
+        "answer": "$m=1,\\quad n=-3,\\quad l=-3$。",
+        "steps": [
+          {
+            "text": "记 $u=my^{3}+nx^{2}y,\\ v=x^{3}+lxy^{2}$。解析要求满足柯西–黎曼方程 $u_x=v_y,\\ u_y=-v_x$。",
+            "formula": "u_x=2nxy,\\quad u_y=3my^2+nx^2,\\qquad v_x=3x^2+ly^2,\\quad v_y=2lxy."
+          },
+          {
+            "text": "由 $u_x=v_y$ 得 $2nxy=2lxy$，从而 $n=l$。",
+            "formula": "2nxy=2lxy\\ \\Longrightarrow\\ n=l."
+          },
+          {
+            "text": "由 $u_y=-v_x$ 得",
+            "formula": "3my^2+nx^2=-3x^2-ly^2."
+          },
+          {
+            "text": "比较 $x^2,y^2$ 的系数：$n=-3,\\ 3m=-l$。结合 $n=l=-3$，得 $m=1$。",
+            "formula": "n=-3,\\qquad l=n=-3,\\qquad m=-\\frac l3=1."
+          },
+          {
+            "text": "检验：此时 $f(z)=y^3-3x^2y+i(x^3-3xy^2)=iz^3$，为整函数，满足解析性。",
+            "formula": "f(z)=iz^3,\\qquad z^3=x^3-3xy^2+i(3x^2y-y^3)."
+          }
+        ],
+        "note": "由 $3m=-l$ 及 $l=-3$ 得 $m=1$；也可直接验证 $f=iz^3$。",
+        "ch": 2
+      },
+      {
+        "id": "A2122-1-4",
+        "no": "1(4)",
+        "topic": "解析函数的对数与调和函数",
+        "question": "若 $f:D\\to G$ 是区域 $D$ 到 $G=\\{w\\in\\mathbb C:\\operatorname{Re}w>0\\}$ 的解析函数，则 $\\arg f(z)$（填“是”或“否”）为调和函数：______。",
+        "answer": "是。",
+        "steps": [
+          {
+            "text": "右半平面 $G$ 单连通且不含 $0$，在其上可取主值对数支 $L(w)=\\ln|w|+i\\arg w$，其中 $\\arg w\\in\\left(-\\dfrac{\\pi}{2},\\dfrac{\\pi}{2}\\right)$。",
+            "formula": "L(w)=\\ln|w|+i\\arg w\\quad(\\operatorname{Re}w>0),\\qquad L'(w)=\\frac1w."
+          },
+          {
+            "text": "因 $f$ 解析且 $f(z)\\in G$，复合函数 $L(f(z))$ 在 $D$ 内解析。",
+            "formula": "\\frac{d}{dz}L(f(z))=\\frac{f'(z)}{f(z)}."
+          },
+          {
+            "text": "其虚部为 $\\operatorname{Im}L(f(z))=\\arg f(z)$。解析函数的实部和虚部都是调和函数，故 $\\arg f(z)$ 为调和函数。",
+            "formula": "\\arg f(z)=\\operatorname{Im}L(f(z)),\\qquad \\Delta\\arg f(z)=0."
+          },
+          {
+            "text": "说明：$\\arg f$ 的其他局部支相差 $2k\\pi$（常数），常数不影响调和性。",
+            "formula": "\\arg f+2k\\pi\\ \\text{仍为调和函数}."
+          }
+        ],
+        "note": "关键是 $G$ 为右半平面：单连通且不含 $0$，故可在 $G$ 上取单值解析的对数支；于是 $\\arg f(z)=\\operatorname{Im}L(f(z))$ 是解析函数的虚部，从而是调和函数。",
+        "ch": 4
+      },
+      {
+        "id": "A2122-1-5",
+        "no": "1(5)",
+        "topic": "共轭调和函数",
+        "question": "设 $u(x,y)=y^{2}-x^{2}+2021y$，则它的共轭调和函数 $v(x,y)=$ ______。",
+        "answer": "$v(x,y)=-2xy-2021x+C$，其中 $C$ 为任意实常数。",
+        "steps": [
+          {
+            "text": "先求偏导：$u_x=-2x,\\ u_y=2y+2021$。若 $v$ 为共轭调和函数，则须满足柯西–黎曼方程",
+            "formula": "v_x=-u_y=-2y-2021,\\qquad v_y=u_x=-2x."
+          },
+          {
+            "text": "由 $v_y=-2x$ 对 $y$ 积分（把 $x$ 视为参数）：",
+            "formula": "v(x,y)=-2xy+C(x)."
+          },
+          {
+            "text": "再对 $x$ 求偏导并与 $v_x=-2y-2021$ 比较：",
+            "formula": "v_x=-2y+C'(x)=-2y-2021\\ \\Longrightarrow\\ C'(x)=-2021."
+          },
+          {
+            "text": "积分得 $C(x)=-2021x+C$（$C$ 为实常数），因此",
+            "formula": "v(x,y)=-2xy-2021x+C."
+          },
+          {
+            "text": "验证 $u$ 为调和函数：$u_{xx}+u_{yy}=-2+2=0$，故这样的共轭调和函数存在且仅可相差一个实常数。",
+            "formula": "u_{xx}+u_{yy}=(-2)+2=0."
+          }
+        ],
+        "note": "共轭调和函数差一个任意实常数；若额外要求例如 $v(0,0)=0$，则取 $C=0$。",
+        "ch": 4
+      },
+      {
+        "id": "A2122-1-6",
+        "no": "1(6)",
+        "topic": "幂级数的收敛半径",
+        "question": "设级数 $\\sum\\limits_{n=0}^{\\infty}a_nz^n$ 的收敛半径为 $R$，则级数 $\\sum\\limits_{n=0}^{\\infty}(2n-1)a_nz^n$ 的收敛半径为 ______。",
+        "answer": "$R$。",
+        "steps": [
+          {
+            "text": "由柯西–阿达马公式，原级数的收敛半径为",
+            "formula": "R=\\frac1{\\limsup\\limits_{n\\to\\infty}|a_n|^{1/n}}."
+          },
+          {
+            "text": "新级数的系数为 $b_n=(2n-1)a_n$。因 $2n-1$ 只是 $n$ 的一次多项式，",
+            "formula": "\\lim_{n\\to\\infty}|2n-1|^{1/n}=1."
+          },
+          {
+            "text": "于是",
+            "formula": "\\limsup_{n\\to\\infty}|b_n|^{1/n}=\\limsup_{n\\to\\infty}|(2n-1)a_n|^{1/n}=\\limsup_{n\\to\\infty}|a_n|^{1/n}."
+          },
+          {
+            "text": "故新级数的收敛半径仍为",
+            "formula": "R'=\\frac1{\\limsup\\limits_{n\\to\\infty}|b_n|^{1/n}}=\\frac1{\\limsup\\limits_{n\\to\\infty}|a_n|^{1/n}}=R."
+          }
+        ],
+        "note": "逐项乘多项式因子（这里为 $2n-1$）不改变收敛半径；但可能改变端点处级数的敛散性，本题只问半径。",
+        "ch": 5
+      },
+      {
+        "id": "A2122-1-7",
+        "no": "1(7)",
+        "topic": "孤立奇点的分类",
+        "question": "设 $f(z)=\\dfrac{e^{3/(z-2)}}{z(1-e^{-z})}$，给出 $f(z)$ 的全体奇点（不包括 $\\infty$），并指出每个奇点的类型（极点需指出阶数）：______。",
+        "answer": "$z=0$ 为二阶极点；$z=2$ 为本性奇点；$z=2k\\pi i\\ (k=\\pm1,\\pm2,\\ldots)$ 为一阶极点。",
+        "steps": [
+          {
+            "text": "奇点来自两部分：$e^{3/(z-2)}$ 中的 $z=2$，以及分母 $z(1-e^{-z})$ 的零点。",
+            "formula": "f(z)=\\frac{e^{3/(z-2)}}{z(1-e^{-z})}."
+          },
+          {
+            "text": "解 $1-e^{-z}=0$：等价于 $e^{-z}=1$，故 $z=2k\\pi i\\ (k\\in\\mathbb Z)$。连同因子 $z$，分母零点为 $z=2k\\pi i\\ (k\\in\\mathbb Z)$。",
+            "formula": "1-e^{-z}=0\\iff z=2k\\pi i,\\qquad k\\in\\mathbb Z."
+          },
+          {
+            "text": "在 $z=0$ 处，$z(1-e^{-z})=z\\cdot z+O(z^3)\\sim z^2$，而分子在该点解析且值为 $e^{-3/2}\\ne0$，故分母零点的阶数即为极点阶数 $2$。",
+            "formula": "z(1-e^{-z})=z^2+O(z^3)\\quad(z\\to0),\\qquad e^{3/(0-2)}=e^{-3/2}\\ne0."
+          },
+          {
+            "text": "在 $z=2k\\pi i\\ (k\\ne0)$ 处，$z\\ne0$，且 $(1-e^{-z})'=e^{-z}\\ne0$，所以分母有单零点；分子在该点解析非零（因为 $2k\\pi i\\ne2$），故为一阶极点。",
+            "formula": "(1-e^{-z})'\\big|_{z=2k\\pi i}=e^{-2k\\pi i}=1\\ne0."
+          },
+          {
+            "text": "在 $z=2$ 处，$z(1-e^{-z})$ 解析非零，而 $e^{3/(z-2)}$ 以 $z=2$ 为本性奇点（$3/(z-2)$ 为单极点，指数复合后的展开含无穷多个负幂项），故 $z=2$ 为本性奇点。",
+            "formula": "e^{3/(z-2)}=\\sum_{n=0}^{\\infty}\\frac{3^n}{n!(z-2)^n}\\quad(0<|z-2|<\\infty)."
+          }
+        ],
+        "note": "题目排除 $\\infty$；除上述点外 $f$ 在全平面其余点解析。",
+        "ch": 5
+      },
+      {
+        "id": "A2122-1-8",
+        "no": "1(8)",
+        "topic": "留数的计算",
+        "question": "$\\operatorname{Res}\\left(z^{3}\\cos\\dfrac{1}{z-2},\\,2\\right)=$ ______；设 $n$ 为正整数，$\\operatorname{Res}\\left(z^{n}\\sin\\dfrac1z,\\,0\\right)=$ ______。",
+        "answer": "第一空：$-\\dfrac{143}{24}$；第二空：$n$ 为偶数时为 $\\dfrac{(-1)^{n/2}}{(n+1)!}$，$n$ 为奇数时为 $0$。",
+        "steps": [
+          {
+            "text": "第一项令 $t=z-2$，则 $z=t+2$，$z^3=t^3+6t^2+12t+8$，并且",
+            "formula": "\\cos\\frac1t=1-\\frac{1}{2!\\,t^2}+\\frac{1}{4!\\,t^4}-\\frac{1}{6!\\,t^6}+\\cdots."
+          },
+          {
+            "text": "取乘积中 $t^{-1}$ 的系数：$t^3\\cdot\\dfrac{1}{24t^4}=\\dfrac{1}{24t}$；$6t^2$ 无贡献；$12t\\cdot\\left(-\\dfrac{1}{2t^2}\\right)=-\\dfrac6t$；$8$ 无贡献。",
+            "formula": "[t^{-1}]\\left(z^3\\cos\\frac1t\\right)=\\frac1{24}-6=-\\frac{143}{24}."
+          },
+          {
+            "text": "故 $\\operatorname{Res}(z^3\\cos\\frac1{z-2},2)=-\\dfrac{143}{24}$。",
+            "formula": "\\operatorname{Res}\\left(z^3\\cos\\frac1{z-2},2\\right)=-\\frac{143}{24}."
+          },
+          {
+            "text": "第二项利用 $\\sin w$ 的幂级数在 $w=\\dfrac1z$ 处展开：",
+            "formula": "\\sin\\frac1z=\\sum_{k=0}^{\\infty}\\frac{(-1)^k}{(2k+1)!\\,z^{2k+1}}."
+          },
+          {
+            "text": "于是 $z^n\\sin\\dfrac1z$ 中 $z^{-1}$ 项要求 $n-(2k+1)=-1$，即 $n=2k$。可见 $n$ 为奇数时不存在 $z^{-1}$ 项，留数为 $0$。",
+            "formula": "n-(2k+1)=-1\\iff n=2k."
+          },
+          {
+            "text": "$n$ 为偶数时 $k=\\dfrac n2$，系数为 $\\dfrac{(-1)^{n/2}}{(n+1)!}$；$n$ 为奇数时留数为 $0$。",
+            "formula": "\\operatorname{Res}\\left(z^n\\sin\\frac1z,0\\right)=\\begin{cases}\\dfrac{(-1)^{n/2}}{(n+1)!},&n\\text{ 偶},\\\\[4pt]0,&n\\text{ 奇}.\\end{cases}"
+          }
+        ],
+        "note": "第一空易漏掉 $t^3\\cdot\\dfrac{1}{24t^4}$ 这一项；第二空答案随 $n$ 的奇偶性分段。",
+        "ch": 6
+      },
+      {
+        "id": "A2122-1-9",
+        "no": "1(9)",
+        "topic": "儒歇定理与零点个数",
+        "question": "方程 $2z^{5}-z^{3}+3z^{2}-z+8=0$ 在区域 $|z|<1$ 内根的个数（计重数）为 ______。",
+        "answer": "5。",
+        "steps": [
+          {
+            "text": "在 $|z|=1$ 上估计除常数项 $8$ 以外的各项：",
+            "formula": "|2z^5-z^3+3z^2-z|\\le 2|z|^5+|z|^3+3|z|^2+|z| \\le 2+1+3+1=7<8."
+          },
+          {
+            "text": "由儒歇定理，$P(z)=2z^5-z^3+3z^2-z+8$ 与 $8$ 在 $|z|<1$ 内有同样多个零点。",
+            "formula": "|P(z)-8|<|8|\\quad(|z|=1)\\ \\Longrightarrow\\ N(P,|z|<1)=N(8,|z|<1)."
+          },
+          {
+            "text": "$8$ 在 $|z|<1$ 内没有零点，而 $P$ 是五次多项式，共有 $5$ 个零点。",
+            "formula": "N(8,|z|<1)=0,\\qquad \\deg P=5."
+          },
+          {
+            "text": "故 $P$ 的 $5$ 个零点全部位于 $|z|<1$ 内，根的个数为 $5$。",
+            "formula": "N(P,|z|<1)=5."
+          }
+        ],
+        "note": "若多项式在边界上有零点，儒歇定理的严格不等式可保证边界无零点；本题估计 $7<8$，故 $|z|=1$ 上确实没有根。",
+        "ch": 6
+      },
+      {
+        "id": "A2122-2-1",
+        "no": "2(1)",
+        "topic": "泰勒展开与收敛半径",
+        "question": "求函数 $f(z)=\\dfrac{z^{2}}{(z+1)^{2}}$ 在 $z=0$ 处的泰勒（Taylor）展开，并给出所得幂级数的收敛半径。",
+        "answer": "$f(z)=\\sum\\limits_{n=0}^{\\infty}(-1)^{n}(n+1)z^{n+2}=z^{2}-2z^{3}+3z^{4}-4z^{5}+\\cdots$，收敛域 $|z|<1$，收敛半径 $R=1$。",
+        "steps": [
+          {
+            "text": "利用二项式展开（几何级数求导）",
+            "formula": "\\frac1{(1+z)^2}=\\sum_{n=0}^{\\infty}(-1)^n(n+1)z^n,\\qquad |z|<1."
+          },
+          {
+            "text": "两边乘以 $z^2$，得",
+            "formula": "f(z)=\\frac{z^2}{(z+1)^2}=z^2\\sum_{n=0}^{\\infty}(-1)^n(n+1)z^n=\\sum_{n=0}^{\\infty}(-1)^n(n+1)z^{n+2}."
+          },
+          {
+            "text": "令 $m=n+2$，可改写为只含 $z^m$ 的形式：",
+            "formula": "f(z)=\\sum_{m=2}^{\\infty}(-1)^m(m-1)z^m=z^2-2z^3+3z^4-4z^5+\\cdots,\\qquad |z|<1."
+          },
+          {
+            "text": "$f$ 的奇点为 $z=-1$（二阶极点），它是离展开中心 $0$ 最近的奇点，距离为 $1$，故幂级数的收敛半径为",
+            "formula": "R=\\operatorname{dist}(0,-1)=1."
+          }
+        ],
+        "note": "展开式在圆盘 $|z|<1$ 内成立；在 $|z|=1$ 的 $z=-1$ 处函数无界，故不能包含该点。",
+        "ch": 5
+      },
+      {
+        "id": "A2122-2-2",
+        "no": "2(2)",
+        "topic": "罗朗展开",
+        "question": "将函数 $f(z)=\\dfrac{z^{2}-2z+5}{(z-2)(z^{2}+1)}$ 在区域 $\\{z\\in\\mathbb C:1<|z|<2\\}$ 内展成罗朗（Laurent）级数。",
+        "answer": "$f(z)=-\\sum\\limits_{n=0}^{\\infty}\\dfrac{z^n}{2^{n+1}}+\\sum\\limits_{k=0}^{\\infty}2(-1)^{k+1}z^{-2k-2}$，即 $\\left(-\\dfrac12-\\dfrac z4-\\dfrac{z^2}{8}-\\cdots\\right)+\\left(-\\dfrac2{z^2}+\\dfrac2{z^4}-\\dfrac2{z^6}+\\cdots\\right)$，$1<|z|<2$。",
+        "steps": [
+          {
+            "text": "先作部分分式分解：设",
+            "formula": "\\frac{z^2-2z+5}{(z-2)(z^2+1)}=\\frac{A}{z-2}+\\frac{Bz+C}{z^2+1},"
+          },
+          {
+            "text": "去分母比较系数：$A+B=1,\\ C-2B=-2,\\ A-2C=5$，解得 $A=1,\\ B=0,\\ C=-2$。故",
+            "formula": "f(z)=\\frac1{z-2}-\\frac2{z^2+1}."
+          },
+          {
+            "text": "在 $1<|z|<2$ 内 $|z/2|<1$，把第一项按 $z/2$ 展开：",
+            "formula": "\\frac1{z-2}=-\\frac12\\cdot\\frac1{1-z/2}=-\\sum_{n=0}^{\\infty}\\frac{z^n}{2^{n+1}}\\qquad(|z|<2)."
+          },
+          {
+            "text": "同区域内 $|1/z|<1$，把第二项按 $1/z^2$ 展开：",
+            "formula": "-\\frac2{z^2+1}=-2z^{-2}\\cdot\\frac1{1+z^{-2}}=-2z^{-2}\\sum_{k=0}^{\\infty}(-1)^kz^{-2k}."
+          },
+          {
+            "text": "整理为负幂形式并与第一部分合并：",
+            "formula": "-\\frac2{z^2+1}=\\sum_{k=0}^{\\infty}2(-1)^{k+1}z^{-2k-2}=-2z^{-2}+2z^{-4}-2z^{-6}+\\cdots,"
+          },
+          {
+            "text": "最终得罗朗级数",
+            "formula": "f(z)=-\\sum_{n=0}^{\\infty}\\frac{z^n}{2^{n+1}}+\\sum_{k=0}^{\\infty}2(-1)^{k+1}z^{-2k-2},\\qquad 1<|z|<2."
+          }
+        ],
+        "note": "解析部分（非负幂）对应圆环外侧奇点 $z=2$，主部（负幂）对应圆环内侧奇点 $z=\\pm i$（$|z|=1$）；两个展开分别要求 $|z|<2$ 与 $|z|>1$，交集正是题设圆环。",
+        "ch": 5
+      },
+      {
+        "id": "A2122-2-3",
+        "no": "2(3)",
+        "topic": "解析函数的路径积分与绕数",
+        "question": "设 $D=\\{z\\in\\mathbb C:\\operatorname{Im}z>-\\tfrac12\\}$，$\\gamma$ 为区域 $D$ 内从 $0$ 到 $1$ 的不经过 $i$ 的任意简单曲线，计算积分 $\\displaystyle\\int_\\gamma\\frac{dz}{1+z^2}$。",
+        "answer": "$\\displaystyle\\int_\\gamma\\frac{dz}{1+z^2}=\\frac{\\pi}{4}+k\\pi$，其中 $k=\\operatorname{Ind}_\\gamma(i)\\in\\mathbb Z$ 为 $\\gamma$ 绕 $i$ 的绕数；特别地，若 $\\gamma$ 不围绕 $i$（如线段 $[0,1]$），积分为 $\\dfrac{\\pi}{4}$。",
+        "steps": [
+          {
+            "text": "将被积函数分解为部分分式：",
+            "formula": "\\frac1{1+z^2}=\\frac1{(z-i)(z+i)}=\\frac1{2i}\\left(\\frac1{z-i}-\\frac1{z+i}\\right)."
+          },
+          {
+            "text": "$D$ 内只有奇点 $i$（另一个奇点 $-i$ 的虚部为 $-1<-\\tfrac12$，不在 $D$ 内）。令",
+            "formula": "h(z)=\\frac{z-i}{z+i},\\qquad \\frac1{1+z^2}=\\frac1{2i}\\cdot\\frac{h'(z)}{h(z)}."
+          },
+          {
+            "text": "沿 $D$ 内任一曲线积分，所在区域不经过 $-i$，可用连续对数支计算辐角变化：",
+            "formula": "\\int_\\gamma\\frac{dz}{1+z^2}=\\frac1{2i}\\Delta_\\gamma\\operatorname{Log}h(z)."
+          },
+          {
+            "text": "先沿直线段 $[0,1]$ 计算：$h(0)=-1$，$h(1)=-i$，$h$ 沿该线段从 $-1$ 转到 $-i$，辐角连续增加 $\\tfrac\\pi2$（模不变），故",
+            "formula": "\\int_0^1\\frac{dx}{1+x^2}=\\frac1{2i}\\cdot i\\frac\\pi2=\\frac\\pi4."
+          },
+          {
+            "text": "一般地，若 $\\gamma$ 绕 $i$ 的绕数为 $k$，则 $h(\\gamma)$ 绕 $0$ 的绕数也为 $k$，连续辐角的变化比直线情形多 $2\\pi k$：",
+            "formula": "\\Delta_\\gamma\\operatorname{Log}h=\\Delta_{[0,1]}\\operatorname{Log}h+2\\pi i\\,k."
+          },
+          {
+            "text": "因此",
+            "formula": "\\int_\\gamma\\frac{dz}{1+z^2}=\\frac\\pi4+\\frac{2\\pi i\\,k}{2i}=\\frac\\pi4+k\\pi."
+          }
+        ],
+        "note": "歧义提示：题目只说“不经过 $i$”而未限定 $\\gamma$ 不围绕 $i$，积分值依赖绕数 $k=\\operatorname{Ind}_\\gamma(i)$，不是唯一常数。简单弧也可绕 $i$ 多次，故 $k\\in\\mathbb Z$ 可取任意整数；若补充 $\\gamma$ 不围绕 $i$，则 $k=0$，答案为 $\\pi/4$。",
+        "ch": 3,
+        "visual": {
+          "engine": "path",
+          "params": {
+            "path": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "title": "0 → 1，且不经过 i"
+          }
+        }
+      },
+      {
+        "id": "A2122-2-4",
+        "no": "2(4)",
+        "topic": "留数定理与闭曲线内奇点的分类",
+        "question": "计算积分 $\\displaystyle\\int_C\\frac{e^z\\,dz}{z(1-z)^3}$，其中 $C$ 为不过点 $0$ 和 $1$ 的简单闭曲线（正向）。",
+        "answer": "记 $I$ 为积分，则须按 $C$ 内所含奇点分情形：若 $0,1$ 均在 $C$ 外，$I=0$；若仅 $0$ 在 $C$ 内，$I=2\\pi i$；若仅 $1$ 在 $C$ 内，$I=-\\pi i e$；若 $0,1$ 均在 $C$ 内，$I=\\pi i(2-e)$。",
+        "steps": [
+          {
+            "text": "被积函数 $F(z)=\\dfrac{e^z}{z(1-z)^3}$ 的奇点只有 $z=0$（一阶极点）和 $z=1$（三阶极点）。",
+            "formula": "F(z)=\\frac{e^z}{z(1-z)^3}."
+          },
+          {
+            "text": "在 $z=0$ 处为一阶极点，留数为",
+            "formula": "\\operatorname{Res}(F,0)=\\lim_{z\\to0}\\frac{e^z}{(1-z)^3}=1."
+          },
+          {
+            "text": "在 $z=1$ 处为三阶极点。写 $F(z)=\\dfrac{g(z)}{(z-1)^3}$，其中 $g(z)=-\\dfrac{e^z}{z}$，则 $\\operatorname{Res}(F,1)=\\dfrac12g''(1)$。求导：",
+            "formula": "g(z)=-\\frac{e^z}{z},\\qquad g''(z)=-e^z\\left(z^{-1}-2z^{-2}+2z^{-3}\\right),\\qquad g''(1)=-e(1-2+2)=-e."
+          },
+          {
+            "text": "故 $\\operatorname{Res}(F,1)=-\\dfrac e2$。由留数定理，",
+            "formula": "\\int_C F(z)\\,dz=2\\pi i\\left[\\operatorname{Ind}_C(0)\\cdot1+\\operatorname{Ind}_C(1)\\cdot\\left(-\\frac e2\\right)\\right]."
+          },
+          {
+            "text": "$C$ 为正向简单闭曲线，故 $\\operatorname{Ind}_C(0),\\operatorname{Ind}_C(1)\\in\\{0,1\\}$；分四种情形计算。",
+            "formula": "I=2\\pi i\\left(\\operatorname{Ind}_C(0)-\\frac e2\\operatorname{Ind}_C(1)\\right)."
+          },
+          {
+            "text": "所以：$0,1$ 均在 $C$ 外时 $I=0$；仅 $0$ 在内时 $I=2\\pi i$；仅 $1$ 在内时 $I=-\\pi ie$；$0,1$ 均在内时",
+            "formula": "I=\\begin{cases}\\pi i(2-e),&0,1\\text{ 均在 }C\\text{ 内},\\\\2\\pi i,&0\\text{ 在内},1\\text{ 在外},\\\\-\\pi i e,&1\\text{ 在内},0\\text{ 在外},\\\\0,&0,1\\text{ 均在 }C\\text{ 外}.\\end{cases}"
+          }
+        ],
+        "note": "题目未指明 $C$ 内是否包含 $0,1$，故必须分情形作答；若 $C$ 为顺时针（非正向），各值整体变号。",
+        "ch": 6
+      },
+      {
+        "id": "A2122-2-5",
+        "no": "2(5)",
+        "topic": "复初等函数的积分与对数支",
+        "question": "计算积分 $\\displaystyle\\int_0^\\pi\\cot(x+1-2i)\\,dx$。",
+        "answer": "$i\\pi$。",
+        "steps": [
+          {
+            "text": "令 $w=x+1-2i$。当 $x$ 从 $0$ 变到 $\\pi$ 时，$w$ 沿水平直线段从 $w_0=1-2i$ 到 $w_1=\\pi+1-2i$，且 $dw=dx$。",
+            "formula": "\\int_0^\\pi\\cot(x+1-2i)\\,dx=\\int_{1-2i}^{\\pi+1-2i}\\cot w\\,dw."
+          },
+          {
+            "text": "在带形 $-3<\\operatorname{Im}w<-1$ 内 $\\sin w\\ne0$（$\\sin w=0$ 只在实轴 $w=k\\pi$ 上），且该带形单连通，故可取其上的解析对数支 $\\operatorname{Log}\\sin w$。",
+            "formula": "(\\operatorname{Log}\\sin w)'=\\frac{\\cos w}{\\sin w}=\\cot w."
+          },
+          {
+            "text": "于是积分等于对数函数两端之差，按沿路径连续延拓的支计算：",
+            "formula": "\\int_{w_0}^{w_1}\\cot w\\,dw=\\operatorname{Log}\\sin w_1-\\operatorname{Log}\\sin w_0."
+          },
+          {
+            "text": "利用 $\\sin(\\pi+w)=-\\sin w$，有 $\\sin w_1=-\\sin(1-2i)=-\\sin w_0$。沿线段考察 $\\sin(x+1-2i)$ 的轨迹：",
+            "formula": "\\sin(x+1-2i)=\\sin(1+x)\\cosh2-i\\cos(1+x)\\sinh2,\\qquad 0\\le x\\le\\pi."
+          },
+          {
+            "text": "上述轨迹是椭圆的上半周（从 $\\sin(1-2i)$ 逆时针走到 $-\\sin(1-2i)$），不经过原点，其辐角连续增加 $\\pi$，故",
+            "formula": "\\Delta\\arg\\sin w=\\pi,\\qquad \\operatorname{Log}\\sin w_1-\\operatorname{Log}\\sin w_0=i\\pi."
+          },
+          {
+            "text": "因此",
+            "formula": "\\int_0^\\pi\\cot(x+1-2i)\\,dx=i\\pi."
+          }
+        ],
+        "note": "关键是不能把 $\\operatorname{Log}(-1)$ 简单取成 $0$，而必须沿路径连续延拓；结果为纯虚数 $i\\pi$，实部为 $0$。",
+        "ch": 6
+      },
+      {
+        "id": "A2122-2-6",
+        "no": "2(6)",
+        "topic": "留数计算实积分",
+        "question": "利用留数计算积分 $\\displaystyle\\int_0^{+\\infty}\\frac{\\sin^3x}{x^3}\\,dx$。",
+        "answer": "$\\dfrac{3\\pi}{8}$。",
+        "steps": [
+          {
+            "text": "用三倍角公式降幂：$\\sin^3x=\\dfrac{3\\sin x-\\sin3x}{4}$。且 $\\dfrac{\\sin^3x}{x^3}$ 为偶函数，故",
+            "formula": "\\int_0^{+\\infty}\\frac{\\sin^3x}{x^3}\\,dx=\\frac12\\int_{-\\infty}^{+\\infty}\\frac{\\sin^3x}{x^3}\\,dx,\\qquad \\sin^3x=\\frac{3\\sin x-\\sin3x}{4}."
+          },
+          {
+            "text": "取辅助函数",
+            "formula": "F(z)=\\frac{3e^{iz}-e^{3iz}}{4z^3},"
+          },
+          {
+            "text": "在 $z=0$ 附近展开分子：$3e^{iz}-e^{3iz}=2+3z^2+4iz^3+\\cdots$，故",
+            "formula": "F(z)=\\frac1{2z^3}+\\frac{3}{4z}+i+\\cdots,\\qquad \\operatorname{Res}(F,0)=\\frac34."
+          },
+          {
+            "text": "取上半平面大圆弧并挖去 $0$ 处小半圆的围道。大弧上 $|e^{iz}|=e^{-R\\sin\\theta}\\le1$，故大弧积分趋于 $0$；围道内无奇点，于是",
+            "formula": "\\operatorname{PV}\\int_{-\\infty}^{+\\infty}F(x)\\,dx+\\int_{\\text{小半圆}}F(z)\\,dz=0."
+          },
+          {
+            "text": "小半圆为顺时针，其积分等于 $-i\\pi\\operatorname{Res}(F,0)=-\\dfrac{3\\pi i}{4}$，故",
+            "formula": "\\operatorname{PV}\\int_{-\\infty}^{+\\infty}F(x)\\,dx=\\frac{3\\pi i}{4}."
+          },
+          {
+            "text": "由于 $\\operatorname{Im}F(x)=\\dfrac{3\\sin x-\\sin3x}{4x^3}=\\dfrac{\\sin^3x}{x^3}$，取虚部得全实轴积分 $\\dfrac{3\\pi}{4}$，再由偶函数性取一半：",
+            "formula": "\\int_{-\\infty}^{+\\infty}\\frac{\\sin^3x}{x^3}\\,dx=\\frac{3\\pi}{4}\\ \\Longrightarrow\\ \\int_0^{+\\infty}\\frac{\\sin^3x}{x^3}\\,dx=\\frac{3\\pi}{8}."
+          }
+        ],
+        "note": "注意围道在 $0$ 处是“挖去”而非包含极点，因此小半圆贡献为 $-i\\pi\\operatorname{Res}(F,0)$，且总积分为 $0$；若误把 $0$ 当作围道内奇点会多出 $2\\pi i\\operatorname{Res}$，得到错误结果。",
+        "ch": 6
+      },
+      {
+        "id": "A2122-3-1",
+        "no": "3(1)",
+        "topic": "拉普拉斯变换解微分积分方程",
+        "question": "利用拉氏（Laplace）变换求解微分积分方程：$$\\begin{cases}y'(t)-4y(t)+4\\displaystyle\\int_0^t y(\\tau)\\,d\\tau=\\dfrac{t^3}{3},\\\\ y(0)=0.\\end{cases}$$",
+        "answer": "$y(t)=\\dfrac38+\\dfrac t2+\\dfrac{t^2}{4}+\\left(\\dfrac t4-\\dfrac38\\right)e^{2t}=\\dfrac{3+4t+2t^2+(2t-3)e^{2t}}8$。",
+        "steps": [
+          {
+            "text": "设 $Y(p)=\\mathcal L[y(t)]$。由拉氏变换的微分与积分性质（$y(0)=0$）：",
+            "formula": "\\mathcal L[y']=pY-y(0)=pY,\\qquad \\mathcal L\\left[\\int_0^t y(\\tau)\\,d\\tau\\right]=\\frac Yp."
+          },
+          {
+            "text": "对原方程两边取拉氏变换，并用 $\\mathcal L[t^3/3]=\\dfrac{3!}{3p^4}=\\dfrac2{p^4}$：",
+            "formula": "pY-4Y+\\frac{4Y}{p}=\\frac{t^3}{3}\\ \\Longrightarrow\\ pY-4Y+\\frac{4Y}{p}=\\frac2{p^4}."
+          },
+          {
+            "text": "整理左端并解出 $Y$：",
+            "formula": "\\left(p-4+\\frac4p\\right)Y=\\frac2{p^4}\\ \\Longrightarrow\\ \\frac{(p-2)^2}{p}Y=\\frac2{p^4}\\ \\Longrightarrow\\ Y(p)=\\frac2{p^3(p-2)^2}."
+          },
+          {
+            "text": "作部分分式分解：",
+            "formula": "\\frac2{p^3(p-2)^2}=\\frac{3}{8p}+\\frac{1}{2p^2}+\\frac{1}{2p^3}-\\frac{3}{8(p-2)}+\\frac{1}{4(p-2)^2}."
+          },
+          {
+            "text": "逐项取逆变换，利用 $\\mathcal L^{-1}\\left[\\dfrac1{p}\\right]=1,\\ \\mathcal L^{-1}\\left[\\dfrac1{p^2}\\right]=t,\\ \\mathcal L^{-1}\\left[\\dfrac1{p^3}\\right]=\\dfrac{t^2}{2},\\ \\mathcal L^{-1}\\left[\\dfrac1{p-2}\\right]=e^{2t},\\ \\mathcal L^{-1}\\left[\\dfrac1{(p-2)^2}\\right]=te^{2t}$：",
+            "formula": "y(t)=\\frac38+\\frac t2+\\frac{t^2}{4}-\\frac38e^{2t}+\\frac t4e^{2t}."
+          },
+          {
+            "text": "合并即得解，并验证 $y(0)=\\dfrac38-\\dfrac38=0$：",
+            "formula": "y(t)=\\frac{3+4t+2t^2+(2t-3)e^{2t}}8,\\qquad y(0)=0."
+          }
+        ],
+        "note": "部分分式系数可由 $p=0$ 与 $p=2$ 处分别展开求高阶项（或待定系数法）核对。",
+        "ch": 9
+      },
+      {
+        "id": "A2122-3-2",
+        "no": "3(2)",
+        "topic": "留数定理与对数导数",
+        "question": "设 $f:D\\to\\mathbb C$ 为区域 $D$ 内的解析函数，$\\gamma$ 为 $D$ 内简单闭曲线，其内部包含于 $D$。设 $a$ 为 $f(z)$ 在 $\\gamma$ 内部的 $n$ 阶零点，$b$ 为 $f(z)$ 在 $\\gamma$ 内部的 $m$ 阶极点，$f(z)$ 在 $\\gamma$ 内除了 $b$ 外没有其它奇点，在 $\\gamma$ 上没有零点和奇点。证明：$$\\int_\\gamma\\frac{f'(z)}{f(z)}\\sin z\\,dz=2\\pi i(n\\sin a-m\\sin b).$$",
+        "answer": "证明：令 $g(z)=\\dfrac{f'(z)}{f(z)}\\sin z$。$g$ 在 $\\gamma$ 内除 $a,b$ 外解析，$\\operatorname{Res}(g,a)=n\\sin a$，$\\operatorname{Res}(g,b)=-m\\sin b$；由留数定理即得 $\\int_\\gamma g\\,dz=2\\pi i(n\\sin a-m\\sin b)$。",
+        "steps": [
+          {
+            "text": "记 $g(z)=\\dfrac{f'(z)}{f(z)}\\sin z$。$\\sin z$ 为整函数，且 $f$ 在 $\\gamma$ 上无零点、无奇点，故 $g$ 在 $\\gamma$ 上解析。按使题中等式成立的理解，$a$ 是 $f$ 在 $\\gamma$ 内唯一的零点（题目表述有歧义，见注）；于是 $g$ 在 $\\gamma$ 内除 $a,b$ 外解析。",
+            "formula": "g(z)=\\frac{f'(z)\\sin z}{f(z)}."
+          },
+          {
+            "text": "$a$ 为 $f$ 的 $n$ 阶零点：在 $a$ 的邻域内有 $f(z)=(z-a)^n h(z)$，其中 $h$ 解析且 $h(a)\\ne0$。",
+            "formula": "f(z)=(z-a)^n h(z),\\qquad h(a)\\ne0."
+          },
+          {
+            "text": "取对数导数：",
+            "formula": "\\frac{f'(z)}{f(z)}=\\frac n{z-a}+\\frac{h'(z)}{h(z)}."
+          },
+          {
+            "text": "于是 $g(z)=\\dfrac{n\\sin z}{z-a}+\\dfrac{h'(z)}{h(z)}\\sin z$。后一项在 $a$ 处解析（$h(a)\\ne0$），故 $g$ 在 $a$ 处是一阶极点，且",
+            "formula": "\\operatorname{Res}(g,a)=\\lim_{z\\to a}(z-a)g(z)=n\\sin a."
+          },
+          {
+            "text": "$b$ 为 $f$ 的 $m$ 阶极点：在 $b$ 的邻域内有 $f(z)=(z-b)^{-m}k(z)$，$k$ 解析且 $k(b)\\ne0$。于是",
+            "formula": "\\frac{f'(z)}{f(z)}=-\\frac m{z-b}+\\frac{k'(z)}{k(z)},\\qquad \\operatorname{Res}(g,b)=-m\\sin b."
+          },
+          {
+            "text": "$\\gamma$ 内除 $a,b$ 外 $g$ 无其它奇点，由留数定理",
+            "formula": "\\int_\\gamma\\frac{f'(z)}{f(z)}\\sin z\\,dz=2\\pi i\\left[\\operatorname{Res}(g,a)+\\operatorname{Res}(g,b)\\right]=2\\pi i(n\\sin a-m\\sin b)."
+          }
+        ],
+        "note": "歧义提示：题目只说明 $a$ 是 $f$ 在 $\\gamma$ 内的 $n$ 阶零点、$b$ 是 $m$ 阶极点，并说“除了 $b$ 外没有其它奇点”，但没有明确 $a$ 是 $\\gamma$ 内唯一的零点（零点不是奇点，未被“没有其它奇点”排除）。若 $\\gamma$ 内还存在其它零点 $c_j$（$p_j$ 阶），留数定理给出的是 $\\displaystyle\\int_\\gamma\\frac{f'}f\\sin z\\,dz=2\\pi i\\left(n\\sin a+\\sum_j p_j\\sin c_j-m\\sin b\\right)$，题中结论不再成立。因此题中结论须在“$a$ 是 $\\gamma$ 内唯一零点”（或“除 $a,b$ 外无其它零点与奇点”，或“$a$ 为全部零点的总阶数且 $c_j=a$”）的理解下才成立；很多试卷中该条件被省略或转写时脱漏。",
+        "ch": 6
+      },
+      {
+        "id": "A2122-3-3",
+        "no": "3(3)",
+        "topic": "保形变换（月牙形区域到单位圆盘）",
+        "question": "求一保形变换 $w=f(z)$，将区域 $D=\\{z\\in\\mathbb C:|z-1|>1,\\ |z|<2\\}$ 映为单位圆盘 $|w|<1$，并且满足 $f(-1)=0$。（请画出必要的示意图）",
+        "answer": "取 $\\xi=\\exp\\left(\\dfrac{2\\pi i z}{z-2}\\right)$，则 $f(z)=\\dfrac{\\xi-e^{2\\pi i/3}}{\\xi-e^{-2\\pi i/3}}$；更一般地 $f(z)=e^{i\\varphi}\\dfrac{\\xi-e^{2\\pi i/3}}{\\xi-e^{-2\\pi i/3}}$（$e^{i\\varphi}$ 为任意单位复数）均可。",
+        "steps": [
+          {
+            "text": "示意图：大圆 $|z|=2$（圆心 $0$、半径 $2$）与小圆 $|z-1|=1$（圆心 $1$、半径 $1$）在 $z=2$ 处内切；$D$ 是两圆之间、不包含小圆内部的月牙形区域，且 $-1\\in D$（$|-1|=1<2$，$|-1-1|=2>1$）。",
+            "formula": "D:\\ |z|<2,\\ |z-1|>1;\\qquad \\text{切点 }z=2;\\qquad -1\\in D."
+          },
+          {
+            "text": "两圆都经过切点 $z=2$，令 $\\zeta=\\dfrac1{z-2}$ 把 $z=2$ 送到 $\\infty$，两圆变为两条直线。圆周 $|z|=2$ 变为",
+            "formula": "\\left|2+\\frac1\\zeta\\right|=2\\iff |2\\zeta+1|=2|\\zeta|\\iff \\operatorname{Re}\\zeta=-\\frac14,"
+          },
+          {
+            "text": "圆周 $|z-1|=1$ 变为 $\\left|1+\\dfrac1\\zeta\\right|=1$，即",
+            "formula": "|1+\\zeta|=|\\zeta|\\iff \\operatorname{Re}\\zeta=-\\frac12."
+          },
+          {
+            "text": "故 $\\zeta$ 把 $D$ 映为竖带 $-\\dfrac12<\\operatorname{Re}\\zeta<-\\dfrac14$。再作平移与伸缩",
+            "formula": "\\eta=4\\zeta+2=\\frac{2z}{z-2},\\qquad 0<\\operatorname{Re}\\eta<1;\\qquad z=-1\\ \\mapsto\\ \\eta=\\frac23."
+          },
+          {
+            "text": "指数变换把竖带双全纯映为上半平面：",
+            "formula": "\\xi=e^{i\\pi\\eta}=\\exp\\left(\\frac{2\\pi iz}{z-2}\\right),\\qquad 0<\\operatorname{Re}\\eta<1\\iff \\operatorname{Im}\\xi>0."
+          },
+          {
+            "text": "最后把上半平面映为单位圆盘并令 $\\xi_0=e^{2\\pi i/3}$ 对应 $z=-1$ 映到 $0$：",
+            "formula": "f(z)=\\frac{\\xi-\\xi_0}{\\xi-\\overline{\\xi_0}}=\\frac{\\exp\\left(\\dfrac{2\\pi iz}{z-2}\\right)-e^{2\\pi i/3}}{\\exp\\left(\\dfrac{2\\pi iz}{z-2}\\right)-e^{-2\\pi i/3}},\\qquad f(-1)=0."
+          }
+        ],
+        "note": "复合 $f$ 的每一步（分式线性变换、指数函数、半平面到圆盘的分式线性变换）都是双全纯的，故 $f$ 保形且把 $D$ 映满 $|w|<1$。条件只规定了一个零点 $f(-1)=0$，故还可乘任意单位常数 $e^{i\\varphi}$，解不唯一；若要唯一确定，需要再给例如 $f'(-1)>0$ 一类的归一化条件。",
+        "ch": 8
+      },
+      {
+        "id": "A2122-3-4",
+        "no": "3(4)",
+        "topic": "次调和函数与边界模估计",
+        "question": "设函数 $f(z)$ 在 $|z|<2$ 内解析，且满足 $|f(e^{i\\theta})|\\le2\\ (0\\le\\theta\\le\\pi)$，$|f(e^{i\\theta})|\\le3\\ (\\pi\\le\\theta\\le2\\pi)$。证明：$|f(0)|\\le\\sqrt6$。",
+        "answer": "证明：$u(z)=\\log|f(z)|$ 在 $|z|<2$ 内次调和，由平均值不等式，$\\log|f(0)|\\le\\dfrac1{2\\pi}(\\pi\\log2+\\pi\\log3)=\\log\\sqrt6$，故 $|f(0)|\\le\\sqrt6$。",
+        "steps": [
+          {
+            "text": "若 $f\\equiv0$ 或 $f(0)=0$，结论显然成立。以下设 $f(0)\\ne0$。",
+            "formula": "|f(0)|\\le\\sqrt6\\ \\text{显然}."
+          },
+          {
+            "text": "令 $u(z)=\\log|f(z)|$。由于 $f$ 在 $|z|<2$ 内解析，$\\log|f|$ 在 $f$ 的非零点处调和；在零点处取值 $-\\infty$，仍为次调和函数（零点附近 $\\log|f|=\\log|z-z_0|+\\log|h|\\le$ 常数）。",
+            "formula": "u(z)=\\log|f(z)|\\ \\text{在 }|z|<2\\text{ 内次调和}."
+          },
+          {
+            "text": "对次调和函数 $u$ 在圆盘 $|z|<1\\subset\\{|z|<2\\}$ 上用平均值不等式（$r=1$）：",
+            "formula": "u(0)\\le\\frac1{2\\pi}\\int_0^{2\\pi}u(e^{i\\theta})\\,d\\theta."
+          },
+          {
+            "text": "按题设分段估计圆周上的 $u$：",
+            "formula": "0\\le\\theta\\le\\pi:\\ u(e^{i\\theta})\\le\\log2;\\qquad \\pi\\le\\theta\\le2\\pi:\\ u(e^{i\\theta})\\le\\log3."
+          },
+          {
+            "text": "代入平均值不等式：",
+            "formula": "\\log|f(0)|\\le\\frac1{2\\pi}\\left(\\pi\\log2+\\pi\\log3\\right)=\\frac{\\log2+\\log3}{2}=\\log\\sqrt6."
+          },
+          {
+            "text": "两边取指数，即得",
+            "formula": "|f(0)|\\le e^{\\log\\sqrt6}=\\sqrt6."
+          }
+        ],
+        "note": "边界条件只是 $|z|=1$ 上的界，$f$ 只在 $|z|<2$ 内解析且圆盘半径 $2>1$，故 $|z|=1$ 完全位于解析区域内，可直接应用平均值不等式。",
+        "ch": 3
+      }
+    ]
   },
   {
     "id": "a2021",
