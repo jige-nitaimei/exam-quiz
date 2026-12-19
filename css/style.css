@@ -263,3 +263,65 @@ button{font:inherit;color:inherit}
 @media (max-width:859px){
   .tabs button{min-width:46px;padding-left:1px;padding-right:1px;font-size:9.5px}
 }
+
+/* ===== v4: worked big-problem atlas ===== */
+.worked-title{font-size:16px;font-weight:700;color:var(--green);margin:8px 0 2px;line-height:1.4}
+.worked-meta{font-size:10px;color:var(--cyan);letter-spacing:.5px;margin-bottom:8px}
+.worked-problem{font-size:12px;line-height:1.75;background:#06110b;border:1px solid var(--line);padding:8px 10px;margin-bottom:2px}
+.worked-stage{max-width:760px;margin:0 auto}
+#workedCanvas{display:block;width:100%;height:auto;background:#020b06;border:1px solid var(--line2);box-shadow:3px 3px 0 var(--shadow)}
+.worked-param{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:11px;color:var(--dim)}
+.worked-param input[type=range]{flex:1;min-width:120px;accent-color:var(--green);height:24px}
+.worked-param #workedParamVal{color:var(--green);min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.worked-param #workedParamNote{flex:0 0 100%;color:var(--yellow);font-size:10px}
+.worked-controls{display:flex;gap:8px;align-items:center;margin:8px 0}
+.worked-controls .btn{flex:0 0 auto;min-height:40px;padding:8px 10px;font-size:11px}
+.worked-dots{flex:1;display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:40px}
+.worked-dot{width:10px;height:10px;padding:0;background:#06110b;border:1px solid var(--line2);cursor:pointer}
+.worked-dot.on{background:var(--green);border-color:var(--green);box-shadow:0 0 8px rgba(57,255,20,.7)}
+.worked-dot:hover{border-color:var(--green)}
+.worked-step-label{margin:2px 0 6px;text-align:center;color:var(--dim);font-size:10px}
+.worked-caption{font-size:13px;line-height:1.75;color:var(--text)}
+.worked-caption b{color:var(--green)}
+.worked-formula{margin-top:8px;padding:9px 11px;background:#04110f;border-left:3px solid var(--cyan);font-size:13px;line-height:1.8;overflow-x:auto}
+.worked-controls .btn:disabled{opacity:.35;cursor:not-allowed}
+@media (max-width:859px){
+  .worked-controls{gap:5px}
+  .worked-controls .btn{padding:8px 7px;font-size:10px}
+  .worked-dots{gap:4px}
+  .worked-dot{width:8px;height:8px}
+}
+@media (max-width:520px){
+  .worked-param{font-size:10px}
+}
+
+/* ===== v5: visual hint modal ===== */
+.modal-box.hint-box{max-height:88vh;overflow-y:auto}
+.hint-stage{max-width:760px;margin:0 auto}
+#hintCanvas{display:block;width:100%;height:auto;background:#020b06;border:1px solid var(--line2)}
+.hint-controls{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.hint-ctl{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+.hint-ctl>span{flex:0 0 92px}
+.hint-ctl input[type=range]{flex:1;min-width:100px;accent-color:var(--green);height:24px}
+.hint-ctl>b{flex:0 0 46px;text-align:right;color:var(--green);font-weight:400;font-variant-numeric:tabular-nums}
+.hint-ctl.hint-check{font-size:11px;color:var(--text)}
+.hint-ctl.hint-check input{accent-color:var(--green)}
+.hint-text{font-size:12px;line-height:1.75;color:var(--text);margin-top:4px}
+.hint-text .hint-meta{font-size:10px;color:var(--dim);margin-top:4px}
+.hint-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.hint-actions .btn{min-height:40px}
+@media (max-width:520px){
+  .hint-ctl>span{flex-basis:78px;font-size:10px}
+  .hint-ctl>b{flex-basis:38px}
+}
+
+.hint-question{font-size:12px;line-height:1.7;color:var(--text);background:#06110b;border-left:3px solid var(--green);padding:6px 9px;margin-bottom:8px}
+
+/* ===== v6: confidence / fragile ===== */
+.conf-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2);font-size:11px;color:var(--dim)}
+.conf-prompt .mini{padding:4px 7px;min-height:30px}
+.conf-prompt .mini.warn{color:var(--yellow);border-color:#5a4a1c;background:#1a1604}
+.conf-prompt .mini:disabled{opacity:.5;cursor:default}
+.conf-prompt #confState{font-size:10px;color:var(--green)}
+
+.worked-actions{display:flex;justify-content:flex-end;margin-top:8px}
