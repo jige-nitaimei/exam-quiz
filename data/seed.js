@@ -1,7 +1,7 @@
 window.QUESTION_SEED = {
- "version": "2026-12-19-phone",
+ "version": "2026-12-19-phone-2",
  "date": "2026-12-19",
- "source": "手机导出",
+ "source": "手机导出·16:20",
  "records": {
   "C1-034": {
    "firstAt": 1797613355224,
@@ -938,15 +938,138 @@ window.QUESTION_SEED = {
    "last": "right",
    "dueAt": null,
    "lastAt": 1797619331523
+  },
+  "C2-008": {
+   "firstAt": 1797666956475,
+   "r": 1,
+   "w": 0,
+   "streak": 0,
+   "last": "right",
+   "dueAt": 1797753358663,
+   "fragile": true,
+   "lastAt": 1797666956475
+  },
+  "C2-016": {
+   "firstAt": 1797666988860,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797666988860
+  },
+  "C2-012": {
+   "firstAt": 1797667001938,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797667001938
+  },
+  "C2-029": {
+   "firstAt": 1797667094343,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797667094343
+  },
+  "C2-020": {
+   "firstAt": 1797667437281,
+   "r": 1,
+   "w": 0,
+   "streak": 0,
+   "last": "right",
+   "dueAt": 1797753903339,
+   "fragile": true,
+   "lastAt": 1797667437281
+  },
+  "C2-030": {
+   "firstAt": 1797667582027,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797667582027
+  },
+  "C2-018": {
+   "firstAt": 1797667746996,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797667746996
+  },
+  "C2-007": {
+   "firstAt": 1797667809129,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797667809129
+  },
+  "C2-026": {
+   "firstAt": 1797667932947,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797667932947
+  },
+  "C2-009": {
+   "firstAt": 1797668244005,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797668244005
+  },
+  "C2-019": {
+   "firstAt": 1797668303510,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797668303510
+  },
+  "C2-002": {
+   "firstAt": 1797668427005,
+   "r": 1,
+   "w": 0,
+   "streak": 1,
+   "last": "right",
+   "dueAt": null,
+   "fragile": false,
+   "lastAt": 1797668427005
   }
  },
  "stats": {
-  "answered": 107,
-  "correct": 78,
+  "answered": 119,
+  "correct": 90,
   "days": {
-   "2026-12-19": 107
+   "2026-12-19": 119
   },
-  "hints": 0
+  "hints": 1,
+  "shaky": 2
  },
- "favorites": {}
+ "favorites": {
+  "C2-008": true
+ }
 };
