@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var pstate = {paper:0, question:0, step:0, showAnswer:false};
+var pstate = {paper:0, question:0, step:0, showAnswer:false, hideSolution:false};
 var paperMarks = {};
 try { paperMarks = JSON.parse(localStorage.getItem('EXAM_QUIZ_PAPER_MARKS') || '{}') || {}; } catch(e) { paperMarks = {}; }
 function savePaperMarks(){ try { localStorage.setItem('EXAM_QUIZ_PAPER_MARKS', JSON.stringify(paperMarks)); } catch(e){} }
@@ -44,7 +44,7 @@ function renderPapers(){
   box.innerHTML = list.map(function(p, i){
     return '<button class="chip' + (i === pstate.paper ? ' on' : '') + '" data-i="' + i + '">' + esc(p.title || p.year) + '</button>';
   }).join('');
-  $$('#paperList .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.paper = parseInt(b.dataset.i, 10); pstate.question = 0; pstate.step = 0; pstate.showAnswer = false; renderPapers(); }); });
+  $$('#paperList .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.paper = parseInt(b.dataset.i, 10); pstate.question = 0; pstate.step = 0; pstate.showAnswer = false; pstate.hideSolution = false; renderPapers(); }); });
   var p = curPaper();
   $('#paperMeta').textContent = p ? (p.meta || '') : '';
   var ready = list.filter(function(x){ return x.questions && x.questions.length; }).length;
@@ -79,6 +79,11 @@ function renderPaperQuestion(){
   if (note) { if (q.note) { note.innerHTML = '<b>说明 / 注意：</b>' + q.note; note.hidden = false; math(note); } else { note.innerHTML = ''; note.hidden = true; } }
   updatePaperMarks(q);
   var steps = q.steps || [];
+  var hide = !!pstate.hideSolution;
+  var st = $('#paperSelfTest'); if (st) st.textContent = hide ? '[ 看解答 ]' : '[ 自测：隐藏解答 ]';
+  var sa = $('#paperShowAnswer'); if (sa) sa.hidden = hide;
+  var hb = $('#paperHintBtn'); if (hb) hb.hidden = hide;
+  var pw = $('#paperVisualWrap'); if (pw) pw.hidden = hide;
   if (pstate.step >= steps.length) pstate.step = 0;
   var s = steps[pstate.step] || {};
   $('#paperStepLabel').textContent = steps.length ? ('第 ' + (pstate.step + 1) + ' / ' + steps.length + ' 步') : '';
@@ -173,6 +178,7 @@ function renderAnalysis(){
 }
 function initPapers(){
   var hb = $('#paperHintBtn'); if (hb) hb.addEventListener('click', function(){ var q = curQ(); var v = hintFor(q); if (q && v && window.openPaperHint) window.openPaperHint(q, v); });
+  var st = $('#paperSelfTest'); if (st) st.addEventListener('click', function(){ pstate.hideSolution = !pstate.hideSolution; if (pstate.hideSolution) pstate.showAnswer = false; renderPaperQuestion(); });
   var show = $('#paperShowAnswer'); if (show) show.addEventListener('click', function(){ pstate.showAnswer = !pstate.showAnswer; renderPaperQuestion(); });
   var prev = $('#paperPrev'); if (prev) prev.addEventListener('click', function(){ if (pstate.step > 0) { pstate.step--; renderPaperQuestion(); } });
   var next = $('#paperNext'); if (next) next.addEventListener('click', function(){ var q = curQ(); if (!q) return; var n = (q.steps || []).length; if (pstate.step < n - 1) { pstate.step++; renderPaperQuestion(); } });
