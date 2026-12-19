@@ -26,6 +26,7 @@ var workedIdx = 0;
 var workedStep = 0;
 var workedParamValue = null;
 var hintState = null;
+var inlineHintState = null;
 var CHAPTER_HINTS = {
   'complex-1':'先判模/辐角/共轭，再套公式；注意辐角主值范围。',
   'complex-2':'判解析先看 C-R 方程；初等函数注意多值性与分支。',
@@ -142,7 +143,13 @@ function setConfidence(solid){
   var solidBtn = $('#confSolid'), shakyBtn = $('#confShaky');
   if (solidBtn) solidBtn.disabled = true; if (shakyBtn) shakyBtn.disabled = true;
   var st = $('#confState');
-  if (st) st.textContent = solid ? '已记：这题真会。' : '已加入半熟：1 天后自动混入复习。';
+  if (st) {
+    if (solid) st.textContent = '已记：这题真会。';
+    else {
+      st.innerHTML = '已加入半熟：1 天后自动混入复习。 <button class="mini" id="confHint">[ 看图解 ]</button>';
+      var ch = $('#confHint'); if (ch) ch.addEventListener('click', openVisualHint);
+    }
+  }
 }
 function qById(id){ for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i]; return null; }
 function chapterQuestions(course, ch){
@@ -349,7 +356,7 @@ function startChapter(course, ch){
 function startSession(queue, meta){
   var dueSet = {};
   (meta.dueIds || []).forEach(function(id){ dueSet[id] = true; });
-  session = {queue:queue, idx:0, answers:[], meta:meta, dueSet:dueSet, answered:false, selected:null, timer:null, deadline:0, start:Date.now(), hintLevel:0};
+  session = {queue:queue, idx:0, answers:[], meta:meta, dueSet:dueSet, answered:false, selected:null, timer:null, deadline:0, start:Date.now(), hintLevel:0, inlineMode:false};
   $('#practiceSetup').hidden = true;
   $('#practiceResult').hidden = true;
   $('#practiceSession').hidden = false;
@@ -360,7 +367,7 @@ function startSession(queue, meta){
   renderQuestion();
 }
 function renderQuestion(){
-  closeVisualHint();
+  closeVisualHint(); hideInlineHint();
   var q = session.queue[session.idx];
   session.answered = false; session.selected = null;
   var stars = q.diff >= 3 ? '★★★' : q.diff === 2 ? '★★' : '★';
@@ -375,7 +382,8 @@ function renderQuestion(){
     (rq.last === 'wrong' ? '<span class="tag" style="color:#ff5b6e;border-color:#6b1f2a">错题</span>' : '') +
     (rq.fragile ? '<span class="tag" style="color:#ffb000;border-color:#6a4a00">半熟</span>' : '') +
     (isMastered(q.id) ? '<span class="tag" style="color:#39ff14;border-color:#1f5a2a">已掌握</span>' : '') +
-    (isFav(q.id) ? '<span class="tag" style="color:#ffd84d;border-color:#5a4a1c">★ 收藏</span>' : '');
+    (isFav(q.id) ? '<span class="tag" style="color:#ffd84d;border-color:#5a4a1c">★ 收藏</span>' : '') +
+    (q.tags || []).map(function(t){ return '<span class="tag" style="color:#26f0ff;border-color:#1c4a55">' + esc(t) + '</span>'; }).join('');
   var labs = q.type === 'judge' ? ['T','F'] : ['A','B','C','D'];
   var opts = '';
   (q.opts || []).forEach(function(o, i){
@@ -400,6 +408,7 @@ function renderQuestion(){
     });
   });
   if (session.meta.mode === 'exam') $('#sessionTimer').hidden = false;
+  if (session.inlineMode) setTimeout(openInlineHint, 80);
 }
 function renderHint(){
   var box = $('#hintBox'); if (!box) return;
@@ -450,6 +459,9 @@ function submitAnswer(){
   var v = $('#verdict');
   v.className = 'verdict show ' + (correct ? 'ok' : 'bad');
   v.innerHTML = '<div class="title">' + (correct ? '✓ 正确' : '✗ 错误') + '</div><div class="exp">' + esc(q.exp || '') + '</div><div class="src">来源：' + esc(q.src || '') + ' · 参考 ' + esc(q.ref || '') + ' · ' + (q.course === 'complex' ? '复变函数' : '理论力学') + ' 第' + q.ch + '章</div>';
+  if (!correct) {
+    v.innerHTML += '<div class="wrong-tip"><button class="mini" id="vHint">[ 看图解 ]</button></div>';
+  }
   if (correct) {
     v.innerHTML += '<div class="conf-prompt" id="confPrompt"><span>选对了，但这题算真会吗？</span><button class="mini" id="confSolid">[ 真会了 ]</button><button class="mini warn" id="confShaky">[ 有点蒙 / 猜的 → 半熟 ]</button><span class="dim small" id="confState"></span></div>';
     var cs = $('#confSolid'), ck = $('#confShaky');
@@ -457,6 +469,7 @@ function submitAnswer(){
     if (ck) ck.addEventListener('click', function(){ session.shakyCount = (session.shakyCount || 0) + 1; setConfidence(false); });
   }
   math(v);
+  var vh = $('#vHint'); if (vh) vh.addEventListener('click', openVisualHint);
   $('#btnSubmit').hidden = true; $('#btnNext').hidden = false;
   $('#btnNext').textContent = session.idx === session.queue.length - 1 ? '[ 查看结果 ]' : '[ 下一题 → ]';
   renderTop();
@@ -1025,6 +1038,73 @@ function buildHintControls(v){
     });
   });
 }
+function drawInlineHint(){
+  if (!inlineHintState) return;
+  var cv = $('#inlineCanvas'); if (!cv) return;
+  var ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+  if (window.visualHintDraw) window.visualHintDraw(ctx, inlineHintState);
+}
+function buildInlineControls(v){
+  var box = $('#inlineControls'); var list = v.controls || [];
+  if (!list.length) { box.innerHTML = ''; return; }
+  var html = '';
+  list.forEach(function(c){
+    if (c.type === 'check') {
+      html += '<label class="hint-ctl hint-check"><input type="checkbox" data-k="' + c.key + '" ' + (v.params[c.key] ? 'checked' : '') + '> ' + esc(c.label) + '</label>';
+    } else {
+      var val = v.params[c.key]; var txt = c.fmt ? c.fmt(val) : String(val);
+      html += '<label class="hint-ctl"><span>' + esc(c.label) + '</span><input type="range" class="range" data-k="' + c.key + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + val + '"><b data-v="' + c.key + '">' + esc(txt) + '</b></label>';
+    }
+  });
+  box.innerHTML = html;
+  $$('#inlineControls input').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var k = inp.dataset.k;
+      if (inp.type === 'checkbox') inlineHintState.params[k] = inp.checked;
+      else {
+        var val = parseFloat(inp.value); inlineHintState.params[k] = val;
+        var b = box.querySelector('[data-v="' + k + '"]');
+        var c = null; for (var i = 0; i < list.length; i++) if (list[i].key === k) c = list[i];
+        if (b) b.textContent = (c && c.fmt) ? c.fmt(val) : String(val);
+      }
+      drawInlineHint();
+    });
+  });
+}
+function hideInlineHint(){
+  var el = $('#inlineHint'); if (el) el.hidden = true;
+  var b = $('#btnInlineHint'); if (b) b.textContent = '[边看图]';
+}
+function openInlineHint(){
+  if (!session) return;
+  closeVisualHint();
+  var q = session.queue[session.idx];
+  var v = window.visualHintFor ? window.visualHintFor(q) : null;
+  if (!v) { toast('这个考点暂未绑定图解'); return; }
+  inlineHintState = v;
+  $('#inlineText').innerHTML = (v.caption || '') + '<div class="hint-meta">内联图解：点在题目上方看；控件可拖。</div>';
+  math($('#inlineText'));
+  buildInlineControls(v);
+  drawInlineHint();
+  $('#inlineHint').hidden = false;
+  session.inlineMode = true;
+  $('#btnInlineHint').textContent = '[收图]';
+}
+function closeInlineHint(){
+  hideInlineHint();
+  if (session) session.inlineMode = false;
+}
+function startSimilarFromHint(){
+  if (!session) return;
+  var cur = session.queue[session.idx];
+  var pool = BANK.filter(function(q){ return q.course === 'complex' && q.ch === cur.ch; });
+  if (!pool.length) { toast('这一章还没有小题'); return; }
+  var un = pool.filter(function(q){ return !isMastered(q.id); }); if (un.length) pool = un;
+  var q = pool[Math.floor(Math.random() * pool.length)];
+  closeVisualHint(); closeInlineHint(); switchView('practice');
+  startSession([q], {config:null, dueCount:0, dueIds:[], title:'同型小题', mode:'single'});
+  setTimeout(openVisualHint, 150);
+}
 function openVisualHint(){
   if (!session) { toast('先开始一组题目'); return; }
   var q = session.queue[session.idx];
@@ -1086,6 +1166,10 @@ function init(){
   $('#btnWrongAll').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'wrong', title:'错题重练'}); });
   $('#btnShakyAll').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'shaky', title:'半熟重练'}); });
   $('#btnVisualHint').addEventListener('click', openVisualHint);
+  var bi = $('#btnInlineHint'); if (bi) bi.addEventListener('click', function(){ if ($('#inlineHint').hidden) openInlineHint(); else closeInlineHint(); });
+  var ic = $('#inlineClose'); if (ic) ic.addEventListener('click', closeInlineHint);
+  var isim = $('#inlineSimilar'); if (isim) isim.addEventListener('click', startSimilarFromHint);
+  var hsim = $('#hintSimilar'); if (hsim) hsim.addEventListener('click', startSimilarFromHint);
   $('#btnHint').addEventListener('click', revealHint);
   $('#hintClose').addEventListener('click', closeVisualHint);
   $('#hintModal').addEventListener('click', function(e){ if (e.target === $('#hintModal')) closeVisualHint(); });
@@ -1112,6 +1196,6 @@ function init(){
   switchView('home');
   renderTop();
 }
-window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, renderWorked:renderWorked, openWorked:openWorked, openVisualHint:openVisualHint, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById };
+window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, renderWorked:renderWorked, openWorked:openWorked, openVisualHint:openVisualHint, openInlineHint:openInlineHint, hideInlineHint:hideInlineHint, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById };
 document.addEventListener('DOMContentLoaded', init);
 })();
