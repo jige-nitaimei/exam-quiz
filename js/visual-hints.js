@@ -25,7 +25,8 @@ var DOMAIN_FUNCS = {
   log: {name:'Log z（主值）', fn:function(z){ var r=Math.hypot(z[0],z[1]); if(r===0) return [NaN,NaN]; return [Math.log(r), Math.atan2(z[1],z[0])]; }},
   sqrt: {name:'√z（主值）', fn:function(z){ var r=Math.hypot(z[0],z[1]); if(r===0) return [0,0]; var a=Math.atan2(z[1],z[0])/2; var s=Math.sqrt(r); return [s*Math.cos(a), s*Math.sin(a)]; }},
   mobius: {name:'(z-1)/(z+1)', fn:function(z){ var x=z[0], y=z[1]; var re=(x-1)*(x+1)+y*y, im=2*y; var d=(x+1)*(x+1)+y*y; return [re/d, im/d]; }},
-  jouk: {name:'(z+1/z)/2', fn:function(z){ var d=z[0]*z[0]+z[1]*z[1]; return [(z[0]+z[0]/d)/2, (z[1]-z[1]/d)/2]; }}
+  jouk: {name:'(z+1/z)/2', fn:function(z){ var d=z[0]*z[0]+z[1]*z[1]; return [(z[0]+z[0]/d)/2, (z[1]-z[1]/d)/2]; }},
+  e1z: {name:'e^(1/z)', fn:function(z){ var d=z[0]*z[0]+z[1]*z[1]; if(d===0) return [NaN,NaN]; var x=z[0]/d, y=-z[1]/d; var e=Math.exp(x); return [e*Math.cos(y), e*Math.sin(y)]; }}
 };
 function pickDomainFunc(q){
   var text = (q.q || '') + ' ' + (q.topic || '');
@@ -334,6 +335,17 @@ function drawUnitCircleHint(ctx, h){
   K.text(p, -2.55, 2.35, 'z=e^(iθ)，dθ=dz/(iz)', C.cyan, 'left', FONT_SM);
   K.frame(p, '复平面'); K.tickLabels(p); K.axisNames(p, 'Re z', 'Im z');
 }
+function drawPathHint(ctx, h){
+  K.bg(ctx);
+  var p = K.makePlot(ctx, 70, 55, 500, 330, -2.4, 2.4, -2.4, 2.4);
+  K.plotBase(p); K.grid(p);
+  var pts = h.params.path || [[-1,0],[0,0]];
+  K.line(p, pts, C.cyan, 2.4);
+  for (var i = 1; i < pts.length; i++) K.arrow(p, pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], C.cyan, 1.4);
+  (h.params.poles || []).forEach(function(po){ K.dot(p, po.x, po.y, 5, C.red); K.text(p, po.x + 0.12, po.y + 0.18, po.label || 'pole', C.red, 'left', FONT_SM); });
+  K.text(p, -2.3, 2.25, h.params.title || '积分路径', C.green, 'left', FONT_SM);
+  K.frame(p, '复平面'); K.tickLabels(p); K.axisNames(p, 'Re z', 'Im z');
+}
 function drawGammaHint(ctx, h){
   K.bg(ctx);
   var p = K.makeXY(ctx, 50, 55, 540, 320, -3.8, 5.2, -0.15, 1.2);
@@ -532,6 +544,7 @@ window.visualHintDraw = function(ctx, hint){
   else if (hint.engine === 'residue') drawResidueHint(ctx, hint);
   else if (hint.engine === 'winding') drawWindingHint(ctx, hint);
   else if (hint.engine === 'unitcircle') drawUnitCircleHint(ctx, hint);
+  else if (hint.engine === 'path') drawPathHint(ctx, hint);
   else if (hint.engine === 'gamma') drawGammaHint(ctx, hint);
   else if (hint.engine === 'mapping') drawMappingHint(ctx, hint);
   else if (hint.engine === 'laplace') drawLaplaceHint(ctx, hint);
