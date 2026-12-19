@@ -21,6 +21,7 @@ var currentView = 'home';
 var selectedNode = null;
 var graphCourse = 'complex';
 var toastTimer = null;
+var importMode = 'replace';
 var CHAPTER_HINTS = {
   'complex-1':'先判模/辐角/共轭，再套公式；注意辐角主值范围。',
   'complex-2':'判解析先看 C-R 方程；初等函数注意多值性与分支。',
@@ -535,18 +536,52 @@ function exportProgress(){
   setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
   toast('进度已导出');
 }
-function importProgress(file){
+function mergeStates(a, b){
+  var out = {records:{}, stats:{answered:0, correct:0, days:{}, hints:0}, favorites:{}};
+  var ids = {};
+  Object.keys(a.records || {}).forEach(function(id){ ids[id] = 1; });
+  Object.keys(b.records || {}).forEach(function(id){ ids[id] = 1; });
+  Object.keys(ids).forEach(function(id){
+    var x = (a.records || {})[id], y = (b.records || {})[id];
+    if (!x) { out.records[id] = y; return; }
+    if (!y) { out.records[id] = x; return; }
+    var xt = x.lastAt || x.firstAt || 0, yt = y.lastAt || y.firstAt || 0;
+    out.records[id] = yt > xt ? y : x;
+  });
+  var answered = 0, correct = 0;
+  Object.keys(out.records).forEach(function(id){
+    var r = out.records[id];
+    answered += (r.r || 0) + (r.w || 0);
+    correct += (r.r || 0);
+  });
+  var days = {};
+  [a.stats && a.stats.days, b.stats && b.stats.days].forEach(function(src){
+    if (!src) return;
+    Object.keys(src).forEach(function(k){ days[k] = Math.max(days[k] || 0, src[k] || 0); });
+  });
+  out.stats = {answered:answered, correct:correct, days:days, hints:Math.max((a.stats && a.stats.hints) || 0, (b.stats && b.stats.hints) || 0)};
+  Object.keys(a.favorites || {}).forEach(function(id){ out.favorites[id] = true; });
+  Object.keys(b.favorites || {}).forEach(function(id){ out.favorites[id] = true; });
+  return out;
+}
+function importProgress(file, mode){
   var reader = new FileReader();
   reader.onload = function(){
     try {
       var x = JSON.parse(reader.result);
       if (!x || !x.records) throw new Error('格式不对');
-      state = {records:x.records || {}, stats:x.stats || {answered:0, correct:0, days:{}, hints:0}, favorites:x.favorites || {}};
-      if (!state.stats.days) state.stats.days = {};
-      if (state.stats.hints == null) state.stats.hints = 0;
+      var incoming = {records:x.records || {}, stats:x.stats || {answered:0, correct:0, days:{}, hints:0}, favorites:x.favorites || {}};
+      if (!incoming.stats.days) incoming.stats.days = {};
+      if (incoming.stats.hints == null) incoming.stats.hints = 0;
+      // make answered/correct consistent with records
+      var answered = 0, correct = 0;
+      Object.keys(incoming.records).forEach(function(id){ var r = incoming.records[id]; answered += (r.r || 0) + (r.w || 0); correct += (r.r || 0); });
+      incoming.stats.answered = answered; incoming.stats.correct = correct;
+      if (mode === 'merge' && state && state.records) state = mergeStates(state, incoming);
+      else state = incoming;
       save();
       switchView('stats');
-      toast('进度已导入');
+      toast(mode === 'merge' ? '已合并导入' : '进度已导入');
     } catch(e) { toast('导入失败：' + e.message); }
   };
   reader.readAsText(file);
@@ -782,8 +817,9 @@ function init(){
   $('#btnHint').addEventListener('click', revealHint);
   $('#btnStar').addEventListener('click', function(){ if (!session) return; var q = session.queue[session.idx]; toggleFav(q.id); var on = isFav(q.id); $('#btnStar').textContent = on ? '[★ 已收藏]' : '[☆ 收藏]'; $('#btnStar').classList.toggle('star-on', on); toast(on ? '已收藏' : '已取消收藏'); });
   $('#btnExport').addEventListener('click', exportProgress);
-  $('#btnImport').addEventListener('click', function(){ $('#importFile').click(); });
-  $('#importFile').addEventListener('change', function(e){ if (e.target.files && e.target.files[0]) importProgress(e.target.files[0]); e.target.value = ''; });
+  $('#btnImport').addEventListener('click', function(){ importMode = 'replace'; $('#importFile').click(); });
+  $('#btnMergeImport').addEventListener('click', function(){ importMode = 'merge'; $('#importFile').click(); });
+  $('#importFile').addEventListener('change', function(e){ if (e.target.files && e.target.files[0]) importProgress(e.target.files[0], importMode); e.target.value = ''; });
   $('#btnFormulaDrawer').addEventListener('click', function(){
     if (session) { var q = session.queue[session.idx]; openFormulaModal(q.course, q.ch); }
     else openFormulaModal('all', 'all');
@@ -799,6 +835,6 @@ function init(){
   switchView('home');
   renderTop();
 }
-window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, isFav:isFav, toggleFav:toggleFav, qById:qById };
+window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById };
 document.addEventListener('DOMContentLoaded', init);
 })();
