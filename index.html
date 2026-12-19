@@ -11,17 +11,19 @@
   <script defer src="./assets/katex/contrib/auto-render.min.js"></script>
   <script defer src="./data/questions.js"></script>
   <script defer src="./data/questions-v7.js"></script>
+  <script defer src="./data/papers.js"></script>
   <script defer src="./data/formulas.js"></script>
   <script defer src="./data/graph.js"></script>
   <script defer src="./data/seed.js"></script>
   <script defer src="./js/worked.js"></script>
   <script defer src="./js/visual-hints.js"></script>
+  <script defer src="./js/papers.js"></script>
   <script defer src="./js/app.js"></script>
 </head>
 <body>
 <div class="crt" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v7.1</span></div>
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v8.0</span></div>
   <div class="topmeta">
     <span id="topStreak" class="badge">STREAK --</span>
     <span id="topAcc" class="badge">ACC --</span>
@@ -33,6 +35,7 @@
   <button data-view="graph">[图谱]</button>
   <button data-view="visual">[可视化]</button>
   <button data-view="worked">[大题]</button>
+  <button data-view="papers">[真题]</button>
   <button data-view="formula">[公式]</button>
   <button data-view="wrong">[错题]</button>
   <button data-view="stats">[数据]</button>
@@ -69,7 +72,7 @@
   <section id="view-practice" class="view">
     <div id="practiceSetup">
       <div class="panel">
-        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v7.1</span></div>
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v8.0</span></div>
         <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
           <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
         </div></div>
@@ -190,6 +193,37 @@
     <div class="panel small dim">这里不是背答案：每一幕都对应一张图，把“奇点在哪里、围道怎么走、为什么可以套这个定理、结果为什么长这样”拆开看。带滑块的题可以拖动，观察奇点进出围道、边界点移动时像点怎么变。目前整理了 20 类高频大题，覆盖复变 9 章的核心题型；点“图解做一道同型小题”可以立刻进入对应章节的练习。如果你有老师给的往年卷/真题，发我，我可以按原题继续追加分幕。</div>
   </section>
 
+  <!-- PAPERS -->
+  <section id="view-papers" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; REAL//EXAMS</span><span class="dim" id="paperProgress">USTC 复变 A 卷 · 逐题精讲</span></div>
+      <div class="chips" id="paperList"></div>
+      <div class="small dim" id="paperMeta" style="margin-top:6px"></div>
+    </div>
+    <div class="panel" id="paperQuestionWrap" hidden>
+      <div class="panel-head"><span>&gt; QUESTION//INDEX</span><span class="dim">点题号切换</span></div>
+      <div class="chips" id="paperQuestions"></div>
+      <div class="paper-qtitle" id="paperQuestionTitle"></div>
+      <div class="small dim" id="paperQuestionMeta"></div>
+      <div class="paper-question" id="paperQuestion"></div>
+      <div class="paper-answer" id="paperAnswer" hidden></div>
+      <div class="paper-note" id="paperNote" hidden></div>
+      <div class="paper-answer-actions"><button class="mini" id="paperShowAnswer">[ 显示答案 ]</button></div>
+    </div>
+    <div class="panel" id="paperVisualWrap" hidden>
+      <div class="worked-stage"><canvas id="paperCanvas" width="640" height="420" aria-label="真题可视化"></canvas></div>
+      <div class="worked-controls">
+        <button class="btn" id="paperPrev">[ ← 上一步 ]</button>
+        <div class="worked-dots" id="paperDots"></div>
+        <button class="btn primary" id="paperNext">[ 下一步 → ]</button>
+      </div>
+      <div class="worked-step-label" id="paperStepLabel"></div>
+      <div class="worked-caption" id="paperCaption"></div>
+      <div class="worked-formula" id="paperFormula"></div>
+    </div>
+    <div class="panel small dim">A 卷真题由 PDF 原题整理；原卷没有参考答案，解答为本站补充。部分题存在定义/路径歧义，会在对应解答里标注。</div>
+  </section>
+
   <!-- FORMULA -->
   <section id="view-formula" class="view">
     <div class="panel">
@@ -217,7 +251,7 @@
   <!-- STATS -->
   <section id="view-stats" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v7.1</span></div>
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v8.0</span></div>
       <div class="stat-grid" id="statsCards"></div>
       <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
         <button class="btn" id="btnExport">[ 导出进度 ]</button>
