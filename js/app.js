@@ -22,6 +22,9 @@ var selectedNode = null;
 var graphCourse = 'complex';
 var toastTimer = null;
 var importMode = 'replace';
+var workedIdx = 0;
+var workedStep = 0;
+var workedParamValue = null;
 var CHAPTER_HINTS = {
   'complex-1':'先判模/辐角/共轭，再套公式；注意辐角主值范围。',
   'complex-2':'判解析先看 C-R 方程；初等函数注意多值性与分支。',
@@ -158,6 +161,7 @@ function switchView(name){
   if (name === 'practice') { if (!(session && !$('#practiceSession').hidden)) renderSetup(); }
   if (name === 'graph') renderGraph();
   if (name === 'visual') renderVisual();
+  if (name === 'worked') renderWorked();
   if (name === 'formula') renderFormula();
   if (name === 'wrong') renderWrong();
   if (name === 'stats') renderStats();
@@ -833,6 +837,79 @@ function resetAll(){
   switchView('home');
   toast('已重置');
 }
+function renderWorked(){
+  var list = window.WORKED_PROBLEMS || [];
+  if (!list.length) return;
+  if (workedIdx < 0) workedIdx = 0;
+  if (workedIdx >= list.length) workedIdx = list.length - 1;
+  var p = list[workedIdx];
+  if (workedStep < 0) workedStep = 0;
+  if (workedStep >= p.steps.length) workedStep = p.steps.length - 1;
+  var s = p.steps[workedStep];
+  $('#workedTitle').textContent = p.title || '';
+  $('#workedMeta').textContent = p.meta || '';
+  $('#workedProblem').innerHTML = p.problem || '';
+  $('#workedCaption').innerHTML = s.text || '';
+  $('#workedFormula').innerHTML = s.formula || '';
+  math($('#workedProblem')); math($('#workedCaption')); math($('#workedFormula'));
+  $('#workedStepLabel').textContent = '第 ' + (workedStep + 1) + ' / ' + p.steps.length + ' 幕';
+  $('#workedDots').innerHTML = p.steps.map(function(_, i){
+    return '<button class="worked-dot' + (i === workedStep ? ' on' : '') + '" data-i="' + i + '" aria-label="第' + (i + 1) + '幕"></button>';
+  }).join('');
+  $$('#workedDots .worked-dot').forEach(function(b){ b.addEventListener('click', function(){ workedStep = parseInt(b.dataset.i, 10); renderWorked(); }); });
+  var wrap = $('#workedParamWrap');
+  if (p.param) {
+    wrap.hidden = false;
+    var input = $('#workedParam');
+    input.min = p.param.min; input.max = p.param.max; input.step = p.param.step;
+    if (workedParamValue === null) workedParamValue = p.param.value;
+    input.value = workedParamValue;
+    $('#workedParamLabel').textContent = p.param.label || '';
+    $('#workedParamVal').textContent = p.param.fmt ? p.param.fmt(workedParamValue) : String(workedParamValue);
+    $('#workedParamNote').textContent = p.param.note ? p.param.note(workedParamValue) : '';
+  } else {
+    wrap.hidden = true;
+  }
+  $('#workedPrev').disabled = (workedStep === 0);
+  if (workedStep === p.steps.length - 1) {
+    $('#workedNext').textContent = (workedIdx < list.length - 1) ? '[ 下一题 → ]' : '[ 完成 ]';
+  } else {
+    $('#workedNext').textContent = '[ 下一幕 → ]';
+  }
+  var cv = $('#workedCanvas');
+  if (cv && window.WORKED_DRAW) {
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    window.WORKED_DRAW(ctx, p, workedStep, p.param ? workedParamValue : null);
+  }
+}
+function initWorked(){
+  var list = window.WORKED_PROBLEMS || [];
+  var box = $('#workedList'); if (!box) return;
+  box.innerHTML = list.map(function(p, i){
+    return '<button class="chip' + (i === workedIdx ? ' on' : '') + '" data-i="' + i + '">' + esc(p.short || p.title) + '</button>';
+  }).join('');
+  $$('#workedList .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      workedIdx = parseInt(b.dataset.i, 10); workedStep = 0; workedParamValue = null;
+      $$('#workedList .chip').forEach(function(x){ x.classList.toggle('on', x === b); });
+      renderWorked();
+    });
+  });
+  $('#workedPrev').addEventListener('click', function(){ if (workedStep > 0) { workedStep--; renderWorked(); } });
+  $('#workedNext').addEventListener('click', function(){
+    var l = window.WORKED_PROBLEMS || []; if (!l.length) return;
+    var p = l[workedIdx];
+    if (workedStep < p.steps.length - 1) { workedStep++; renderWorked(); }
+    else if (workedIdx < l.length - 1) { workedIdx++; workedStep = 0; workedParamValue = null; renderWorked(); }
+    else { toast('全部大题已看完'); }
+  });
+  $('#workedParam').addEventListener('input', function(){
+    workedParamValue = parseFloat(this.value);
+    renderWorked();
+  });
+  renderWorked();
+}
 function init(){
   if (!BANK.length) {
     $('#homeStats').innerHTML = '<div class="panel small bad">题库未加载：请检查 data/questions.js</div>';
@@ -866,9 +943,10 @@ function init(){
   $$('#setupDiff .chip').forEach(function(b){ b.addEventListener('click', function(){ applySetup('diff', b.dataset.v, true); }); });
   $$('#setupMode .chip').forEach(function(b){ b.addEventListener('click', function(){ applySetup('mode', b.dataset.v, true); }); });
   initVisual();
+  initWorked();
   switchView('home');
   renderTop();
 }
-window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById };
+window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, renderWorked:renderWorked, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById };
 document.addEventListener('DOMContentLoaded', init);
 })();
