@@ -41,8 +41,35 @@ var TYPE_HINTS = {choice:'选择题先逐项排除明显错误项。', judge:'�
 var DIFF_HINTS = {1:'直接套定义/公式。', 2:'注意条件、符号和适用域。', 3:'先找反例或分情况讨论。'};
 
 function load(){
-  try { var x = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (x && x.records) { if(!x.stats) x.stats={answered:0,correct:0,days:{}}; if(!x.stats.days) x.stats.days={}; if(x.stats.hints==null) x.stats.hints=0; if(!x.favorites) x.favorites={}; return x; } } catch(e){}
-  return {records:{}, stats:{answered:0, correct:0, days:{}, hints:0}, favorites:{}};
+  var x = null;
+  try { x = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch(e) { x = null; }
+  if (!x || !x.records) x = {records:{}, stats:{answered:0, correct:0, days:{}, hints:0}, favorites:{}};
+  if (!x.stats) x.stats = {answered:0, correct:0, days:{}, hints:0};
+  if (!x.stats.days) x.stats.days = {};
+  if (x.stats.hints == null) x.stats.hints = 0;
+  if (!x.favorites) x.favorites = {};
+  return applySeedOnce(x);
+}
+function seedToState(seed){
+  var rec = seed.records || {};
+  var answered = 0, correct = 0;
+  Object.keys(rec).forEach(function(id){ var r = rec[id]; answered += (r.r || 0) + (r.w || 0); correct += (r.r || 0); });
+  var stats = seed.stats || {};
+  return {records:rec, stats:{answered:answered, correct:correct, days:stats.days || {}, hints:stats.hints || 0}, favorites:seed.favorites || {}};
+}
+function applySeedOnce(x){
+  try {
+    var seed = window.QUESTION_SEED;
+    if (!seed || !seed.records) return x;
+    var flag = 'exam_quiz_seed_' + (seed.version || 'v1');
+    if (localStorage.getItem(flag)) return x;
+    var incoming = seedToState(seed);
+    var base = (x && x.records && Object.keys(x.records).length) ? x : null;
+    var merged = base ? mergeStates(base, incoming) : incoming;
+    localStorage.setItem(LS_KEY, JSON.stringify(merged));
+    localStorage.setItem(flag, '1');
+    return merged;
+  } catch(e) { return x; }
 }
 function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -473,7 +500,14 @@ function renderWrong(){
   $('#wrongList').innerHTML = body;
   $$('#wrongList .mini').forEach(function(b){ b.addEventListener('click', function(){ var q = qById(b.dataset.id); if (q) { switchView('practice'); startSession([q], {config:null, dueCount:0, dueIds:[], title:'错题单练', mode:'single'}); } }); });
 }
+function renderSeedInfo(){
+  var el = $('#seedInfo'); if (!el) return;
+  var s = window.QUESTION_SEED;
+  if (!s || !s.records) { el.textContent = ''; return; }
+  el.innerHTML = '云端基线：' + esc(s.date || '') + ' · ' + Object.keys(s.records).length + ' 题（' + esc(s.source || '') + '）。首次打开自动合并；本机新记录仍保存在本机浏览器。';
+}
 function renderStats(){
+  renderSeedInfo();
   var answered = Object.keys(state.records).length;
   var master = BANK.filter(function(q){ return isMastered(q.id); }).length;
   var wrong = BANK.filter(function(q){ return isWrong(q.id); }).length;
