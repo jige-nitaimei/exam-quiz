@@ -956,7 +956,7 @@ function openVisualHint(){
   if (!v) { toast('这个考点暂未绑定图解（本轮先覆盖复变函数）'); return; }
   hintState = v;
   $('#hintTitle').textContent = '> VISUAL//HINT · ' + (v.title || q.topic || '');
-  $('#hintText').innerHTML = (v.caption || '') + '<div class="hint-meta">演示为同类示例，先回到题目核对条件；不是本题答案。</div><div class="hint-meta">' + (q.course === 'complex' ? '复变函数' : '理论力学') + ' · 第' + q.ch + '章 · ' + esc(q.topic || '') + ' · ' + esc(TYPE_NAME[q.type]) + '</div>';
+  $('#hintText').innerHTML = (v.caption || '') + '<div class="hint-meta">图解是观察工具，不代替推导；请先核对题目条件。</div><div class="hint-meta">' + (q.course === 'complex' ? '复变函数' : '理论力学') + ' · 第' + q.ch + '章 · ' + esc(q.topic || '') + ' · ' + esc(TYPE_NAME[q.type]) + '</div>';
   math($('#hintText'));
   buildHintControls(v);
   drawVisualHint();
