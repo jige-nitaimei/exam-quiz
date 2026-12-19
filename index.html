@@ -20,7 +20,7 @@
 <body>
 <div class="crt" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v5.0</span></div>
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v6.0</span></div>
   <div class="topmeta">
     <span id="topStreak" class="badge">STREAK --</span>
     <span id="topAcc" class="badge">ACC --</span>
@@ -50,6 +50,7 @@
         <button class="btn" id="btnRandom">[ 随机 20 题 ]</button>
         <button class="btn" id="btnWrong">[ 错题重练 ]</button>
         <button class="btn" id="btnFav">[ 收藏练习 ]</button>
+        <button class="btn" id="btnShaky">[ 半熟重练 ]</button>
       </div>
     </div>
     <div class="stat-grid" id="homeStats"></div>
@@ -67,7 +68,7 @@
   <section id="view-practice" class="view">
     <div id="practiceSetup">
       <div class="panel">
-        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v5.0</span></div>
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v6.0</span></div>
         <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
           <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
         </div></div>
@@ -79,7 +80,7 @@
           <button data-v="all" class="chip on">全部</button><button data-v="1" class="chip">★</button><button data-v="2" class="chip">★★</button><button data-v="3" class="chip">★★★</button>
         </div></div>
         <div class="form-row"><label>模式</label><div class="chips" id="setupMode">
-          <button data-v="smart" class="chip on">智能（含到期错题）</button><button data-v="random" class="chip">随机</button><button data-v="exam" class="chip">限时模拟</button><button data-v="favorite" class="chip">收藏</button>
+          <button data-v="smart" class="chip on">智能（含到期/半熟）</button><button data-v="random" class="chip">随机</button><button data-v="exam" class="chip">限时模拟</button><button data-v="favorite" class="chip">收藏</button><button data-v="shaky" class="chip">半熟</button>
         </div></div>
         <div class="setup-info" id="setupInfo"></div>
         <button class="btn primary" id="startSession">[ 启动刷题 ]</button>
@@ -176,8 +177,9 @@
       <div class="worked-step-label" id="workedStepLabel"></div>
       <div class="worked-caption" id="workedCaption"></div>
       <div class="worked-formula" id="workedFormula"></div>
+      <div class="worked-actions"><button class="btn" id="workedPractice">[ 图解做一道同型小题 ]</button></div>
     </div>
-    <div class="panel small dim">这里不是背答案：每一幕都对应一张图，把“奇点在哪里、围道怎么走、为什么可以套这个定理、结果为什么长这样”拆开看。带滑块的题可以拖动，观察奇点进出围道、边界点移动时像点怎么变。目前整理了 6 类高频大题；如果你有老师给的往年卷/真题，发我，我可以按原题继续追加分幕。</div>
+    <div class="panel small dim">这里不是背答案：每一幕都对应一张图，把“奇点在哪里、围道怎么走、为什么可以套这个定理、结果为什么长这样”拆开看。带滑块的题可以拖动，观察奇点进出围道、边界点移动时像点怎么变。目前整理了 12 类高频大题，覆盖复变 9 章的核心题型；点“图解做一道同型小题”可以立刻进入对应章节的练习。如果你有老师给的往年卷/真题，发我，我可以按原题继续追加分幕。</div>
   </section>
 
   <!-- FORMULA -->
@@ -193,17 +195,21 @@
   <!-- WRONG -->
   <section id="view-wrong" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; WRONG//BOOK</span><span class="dim">答错后 2 天自动混入新题</span></div>
+      <div class="panel-head"><span>&gt; WRONG//BOOK</span><span class="dim">答错 2 天 / 半熟 1 天后自动混入</span></div>
       <div id="wrongSummary" class="small"></div>
-      <div class="wrong-actions"><button class="btn primary" id="btnWrongAll">[ 立即重练全部错题 ]</button></div>
+      <div class="wrong-actions"><button class="btn primary" id="btnWrongAll">[ 立即重练全部错题 ]</button> <button class="btn" id="btnShakyAll">[ 重练全部半熟 ]</button></div>
     </div>
     <div id="wrongList"></div>
+    <div class="panel" id="shakyPanel">
+      <div class="panel-head"><span>&gt; SHAKY//BOOK</span><span class="dim">选对但不太会 · 1 天后复习</span></div>
+      <div id="shakyList"></div>
+    </div>
   </section>
 
   <!-- STATS -->
   <section id="view-stats" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v5.0</span></div>
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v6.0</span></div>
       <div class="stat-grid" id="statsCards"></div>
       <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
         <button class="btn" id="btnExport">[ 导出进度 ]</button>
@@ -226,6 +232,7 @@
 <div class="modal" id="hintModal" hidden>
   <div class="modal-box hint-box">
     <div class="modal-head"><span id="hintTitle">&gt; VISUAL//HINT</span><button class="mini" id="hintClose">[X]</button></div>
+    <div class="hint-question" id="hintQuestion"></div>
     <div class="hint-stage"><canvas id="hintCanvas" width="640" height="420" aria-label="本题图解提示"></canvas></div>
     <div class="hint-controls" id="hintControls"></div>
     <div class="hint-text" id="hintText"></div>
