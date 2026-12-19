@@ -1,6 +1,9 @@
 (function(){
 'use strict';
 var pstate = {paper:0, question:0, step:0, showAnswer:false};
+var paperMarks = {};
+try { paperMarks = JSON.parse(localStorage.getItem('EXAM_QUIZ_PAPER_MARKS') || '{}') || {}; } catch(e) { paperMarks = {}; }
+function savePaperMarks(){ try { localStorage.setItem('EXAM_QUIZ_PAPER_MARKS', JSON.stringify(paperMarks)); } catch(e){} }
 function $(s){ return document.querySelector(s); }
 function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -74,6 +77,7 @@ function renderPaperQuestion(){
   $('#paperShowAnswer').textContent = pstate.showAnswer ? '[ 隐藏答案 ]' : '[ 显示答案 ]';
   var note = $('#paperNote');
   if (note) { if (q.note) { note.innerHTML = '<b>说明 / 注意：</b>' + q.note; note.hidden = false; math(note); } else { note.innerHTML = ''; note.hidden = true; } }
+  updatePaperMarks(q);
   var steps = q.steps || [];
   if (pstate.step >= steps.length) pstate.step = 0;
   var s = steps[pstate.step] || {};
@@ -91,6 +95,13 @@ function renderPaperQuestion(){
   if (qnext) qnext.disabled = pstate.question >= qs.length - 1;
   renderRelated(q);
   drawPaperVisual();
+}
+function updatePaperMarks(q){
+  var p = curPaper() || {}, qs = p.questions || [];
+  $$('#paperMarks .paper-mark').forEach(function(b){ b.classList.toggle('on', paperMarks[q.id] === b.dataset.mark); });
+  var n = 0; qs.forEach(function(x){ if (paperMarks[x.id]) n++; });
+  var info = $('#paperMarkInfo');
+  if (info) info.textContent = n ? ('本卷已标 ' + n + '/' + qs.length) : '可标记掌握程度（本机保存）';
 }
 function renderRelated(q){
   var box = $('#paperRelated'); if (!box) return;
@@ -121,9 +132,11 @@ function renderAnalysis(){
   var body = $('#paperAnalysisBody'); if (!body) return;
   var ready = papers().filter(function(p){ return p.questions && p.questions.length; });
   var total = 0, chCount = {}, secCount = {1:0, 2:0, 3:0};
+  var marked = 0;
   ready.forEach(function(p){
     p.questions.forEach(function(q){
       total++; chCount[q.ch] = (chCount[q.ch] || 0) + 1;
+      if (paperMarks[q.id]) marked++;
       var s = String(q.no || '').charAt(0); if (secCount[s] !== undefined) secCount[s]++;
     });
   });
@@ -135,13 +148,26 @@ function renderAnalysis(){
   var secRows = '<div class="pa-row"><span>1 基础 / 填空</span><b>' + secCount[1] + '</b></div>' +
     '<div class="pa-row"><span>2 计算</span><b>' + secCount[2] + '</b></div>' +
     '<div class="pa-row"><span>3 综合 / 证明</span><b>' + secCount[3] + '</b></div>';
-  body.innerHTML = '<div class="small dim">基于已上线 ' + ready.length + '/' + papers().length + ' 套 A 卷、共 ' + total + ' 题；不含 B 卷。</div>' +
+  body.innerHTML = '<div class="small dim">基于已上线 ' + ready.length + '/' + papers().length + ' 套 A 卷、共 ' + total + ' 题；已标记 ' + marked + '/' + total + '；不含 B 卷。</div>' +
     '<div class="paper-analysis-grid"><div><div class="pa-title">卷面结构</div>' + secRows + '</div><div><div class="pa-title">章节覆盖</div>' + chRows + '</div></div>' +
     '<div class="paper-predict"><div class="pa-title">命题规律 / 重点预测</div><ul>' +
     '<li>基础：复算、对数/三角、C-R 与调和、Taylor/Laurent、奇点分类、Rouché/零点个数。</li>' +
     '<li>计算：留数定理、围道积分、三角定积分、无穷积分、$|dz|$ 弧长积分。</li>' +
     '<li>综合：拉普拉斯方程/方程组、保形变换、最大模原理、整函数/多项式估计。</li>' +
     '<li>7 套 A 卷中反复出现：留数、级数展开、保形变换、Rouché、拉氏、奇点分类；证明题比重不低。</li>' +
+    '</ul></div>' +
+    '<div class="paper-guide"><div class="pa-title">备考指导（最后一周）</div><ul>' +
+    '<li>先做最新 2 套 A 卷（2025-26、2024-25），再往前；每套先限时做，再逐题开解析。</li>' +
+    '<li>综合题优先级：拉普拉斯 → 保形变换 → 最大模/整函数证明；计算题优先级：留数/围道 → 实积分 → 级数。</li>' +
+    '<li>基础题目标：快速、不丢分；看到奇点先判阶，看到 0&lt;|z-a|&lt;R 先想 Laurent。</li>' +
+    '<li>错题/标“半熟”的题隔天重做；标“真会”的题不要重复刷。</li>' +
+    '</ul></div>' +
+    '<div class="paper-guide"><div class="pa-title">概念速查 / 看到什么想什么</div><ul>' +
+    '<li>看到闭曲线或围道：先找内部奇点、判阶、算留数；</li>' +
+    '<li>看到 $|dz|$：是弧长元，要参数化，不能直接当 $dz$；</li>' +
+    '<li>看到 $0&lt;|z-a|&lt;R$：Laurent；看到 $|z-a|&lt;R$：Taylor；</li>' +
+    '<li>看到 $\\ln$/一般幂：先想分支与割线；看到 Rouché：拆“大项 + 小项”；</li>' +
+    '<li>看到保形变换：圆/半平面 → 楔形 → 幂 → 圆盘；先画边界。</li>' +
     '</ul></div>';
   math(body);
 }
@@ -152,6 +178,11 @@ function initPapers(){
   var next = $('#paperNext'); if (next) next.addEventListener('click', function(){ var q = curQ(); if (!q) return; var n = (q.steps || []).length; if (pstate.step < n - 1) { pstate.step++; renderPaperQuestion(); } });
   var qprev = $('#paperPrevQuestion'); if (qprev) qprev.addEventListener('click', function(){ movePaperQuestion(-1); });
   var qnext = $('#paperNextQuestion'); if (qnext) qnext.addEventListener('click', function(){ movePaperQuestion(1); });
+  $$('#paperMarks .paper-mark').forEach(function(b){ b.addEventListener('click', function(){
+    var q = curQ(); if (!q) return;
+    if (paperMarks[q.id] === b.dataset.mark) delete paperMarks[q.id]; else paperMarks[q.id] = b.dataset.mark;
+    savePaperMarks(); renderPaperQuestion(); renderAnalysis();
+  }); });
   var at = $('#paperAnalysisToggle'); if (at) at.addEventListener('click', function(){ var b = $('#paperAnalysisBody'); if (!b) return; b.hidden = !b.hidden; at.textContent = b.hidden ? '[ 展开 ]' : '[ 收起 ]'; });
   renderAnalysis();
   renderPapers();
