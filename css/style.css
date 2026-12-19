@@ -341,3 +341,17 @@ button{font:inherit;color:inherit}
 .paper-answer-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
 
 .paper-note{font-size:12px;line-height:1.8;background:#1a0d04;border-left:4px solid var(--yellow);padding:8px 10px;margin:6px 0;color:#ffd48a}
+
+.paper-analysis-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;margin:10px 0}
+.pa-title{color:var(--green);font-size:12px;margin:6px 0 4px}
+.pa-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;font-size:12px;padding:3px 0}
+.pa-row b{color:var(--yellow)}
+.pa-bar{grid-column:1/-1;height:3px;background:#0d2317;border:1px solid var(--line)}
+.pa-bar i{display:block;height:100%;background:var(--green);opacity:.7}
+.paper-predict{margin-top:8px;font-size:12px;line-height:1.8}
+.paper-predict ul{margin:4px 0 0 18px;padding:0}
+.paper-related{margin-top:6px}
+.paper-related-label{font-size:11px;color:var(--dim);margin-bottom:4px}
+.paper-related .chip{font-size:11px;margin:3px 4px 0 0}
+.paper-qnav{display:flex;gap:6px;justify-content:space-between;margin-top:8px}
+@media (max-width:640px){.paper-analysis-grid{grid-template-columns:1fr}}
