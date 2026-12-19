@@ -23,7 +23,7 @@
 <body>
 <div class="crt" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v8.5</span></div>
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v8.6</span></div>
   <div class="topmeta">
     <span id="topStreak" class="badge">STREAK --</span>
     <span id="topAcc" class="badge">ACC --</span>
@@ -72,7 +72,7 @@
   <section id="view-practice" class="view">
     <div id="practiceSetup">
       <div class="panel">
-        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v8.5</span></div>
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v8.6</span></div>
         <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
           <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
         </div></div>
@@ -209,6 +209,7 @@
       <div class="paper-answer" id="paperAnswer" hidden></div>
       <div class="paper-note" id="paperNote" hidden></div>
       <div class="paper-answer-actions"><button class="mini" id="paperHintBtn">[ 互动图解 ]</button><button class="mini" id="paperShowAnswer">[ 显示答案 ]</button></div>
+      <div class="paper-marks" id="paperMarks"><span>这道题：</span><button class="mini paper-mark" data-mark="known">[ 真会 ]</button><button class="mini paper-mark" data-mark="shaky">[ 半熟 ]</button><button class="mini paper-mark" data-mark="wrong">[ 错 ]</button><span class="small dim" id="paperMarkInfo"></span></div>
       <div class="paper-related" id="paperRelated" hidden></div>
       <div class="paper-qnav"><button class="btn" id="paperPrevQuestion">[ ← 上一题 ]</button><button class="btn" id="paperNextQuestion">[ 下一题 → ]</button></div>
     </div>
@@ -257,7 +258,7 @@
   <!-- STATS -->
   <section id="view-stats" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v8.5</span></div>
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v8.6</span></div>
       <div class="stat-grid" id="statsCards"></div>
       <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
         <button class="btn" id="btnExport">[ 导出进度 ]</button>
@@ -284,7 +285,7 @@
     <div class="hint-stage"><canvas id="hintCanvas" width="640" height="420" aria-label="本题图解提示"></canvas></div>
     <div class="hint-controls" id="hintControls"></div>
     <div class="hint-text" id="hintText"></div>
-    <div class="hint-actions"><button class="btn" id="hintSimilar">[ 换一道同章小题 ]</button><button class="btn" id="hintWorked" hidden>[ 看本章大题分幕 ]</button></div>
+<div class="hint-actions"><button class="btn" id="hint3D" hidden>[ 3D 曲面 ]</button><button class="btn" id="hintSimilar">[ 换一道同章小题 ]</button><button class="btn" id="hintWorked" hidden>[ 看本章大题分幕 ]</button></div>
   </div>
 </div>
 <!-- formula drawer modal -->
