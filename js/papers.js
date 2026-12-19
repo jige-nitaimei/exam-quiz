@@ -189,5 +189,17 @@ function initPapers(){
 }
 window.renderPapers = renderPapers;
 window.initPapers = initPapers;
+window.openPaperQuestion = function(paperId, no){
+  var list = papers(), pi = -1, qi = -1;
+  for (var i = 0; i < list.length; i++) if (list[i].id === paperId) { pi = i; break; }
+  if (pi < 0) return;
+  var qs = list[pi].questions || [];
+  for (var j = 0; j < qs.length; j++) if (qs[j].no === no) { qi = j; break; }
+  if (qi < 0) return;
+  pstate.paper = pi; pstate.question = qi; pstate.step = 0; pstate.showAnswer = false;
+  if (window.__EXAM_QUIZ__ && window.__EXAM_QUIZ__.switchView) window.__EXAM_QUIZ__.switchView('papers');
+  else renderPapers();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+};
 window.__PAPERS__ = pstate;
 })();
