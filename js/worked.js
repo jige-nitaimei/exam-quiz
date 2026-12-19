@@ -441,6 +441,7 @@ PROBLEMS.push({
   }
 });
 
+window.WORKED_KIT = {W:W,H:H,C:C,FONT:FONT,FONT_SM:FONT_SM,bg:bg,makePlot:makePlot,makeXY:makeXY,plotBase:plotBase,grid:grid,frame:frame,tickLabels:tickLabels,axisNames:axisNames,line:line,circle:circle,arc:arc,dot:dot,text:text,arrow:arrow,arcArrow:arcArrow,fillDisk:fillDisk,fillAnnulus:fillAnnulus,fillExterior:fillExterior,fillRightHalf:fillRightHalf,pole:pole,clipRect:clipRect};
 var ORDER = ['harmonic','cauchy','laurent','residue','mobius','laplace'];
 PROBLEMS.sort(function(a,b){ return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
 window.WORKED_PROBLEMS = PROBLEMS;
