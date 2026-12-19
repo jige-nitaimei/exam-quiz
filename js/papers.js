@@ -10,6 +10,8 @@ function curPaper(){ return papers()[pstate.paper] || null; }
 function curQ(){ var p = curPaper(); return p && p.questions ? p.questions[pstate.question] : null; }
 function hintFor(q){
   if (!q) return null;
+  var s = (q.steps || [])[pstate.step];
+  if (s && s.visual) return s.visual;
   if (q.visuals && q.visuals.length) return q.visuals[Math.min(pstate.step, q.visuals.length - 1)];
   if (q.visual) return q.visual;
   if (q.ch && window.visualHintFor) return window.visualHintFor({course:'complex', ch:q.ch, topic:q.topic || '', q:q.question || '', type:'choice'});
@@ -78,6 +80,7 @@ function renderPaperQuestion(){
   drawPaperVisual();
 }
 function initPapers(){
+  var hb = $('#paperHintBtn'); if (hb) hb.addEventListener('click', function(){ var q = curQ(); var v = hintFor(q); if (q && v && window.openPaperHint) window.openPaperHint(q, v); });
   var show = $('#paperShowAnswer'); if (show) show.addEventListener('click', function(){ pstate.showAnswer = !pstate.showAnswer; renderPaperQuestion(); });
   var prev = $('#paperPrev'); if (prev) prev.addEventListener('click', function(){ if (pstate.step > 0) { pstate.step--; renderPaperQuestion(); } });
   var next = $('#paperNext'); if (next) next.addEventListener('click', function(){ var q = curQ(); if (!q) return; var n = (q.steps || []).length; if (pstate.step < n - 1) { pstate.step++; renderPaperQuestion(); } });
