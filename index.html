@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050a07">
+  <title>EXAM//OS · 复变函数 × 理论力学</title>
+  <link rel="stylesheet" href="./assets/katex/katex.min.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <script defer src="./assets/katex/katex.min.js"></script>
+  <script defer src="./assets/katex/contrib/auto-render.min.js"></script>
+  <script defer src="./data/questions.js"></script>
+  <script defer src="./data/formulas.js"></script>
+  <script defer src="./data/graph.js"></script>
+  <script defer src="./js/app.js"></script>
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v3.0</span></div>
+  <div class="topmeta">
+    <span id="topStreak" class="badge">STREAK --</span>
+    <span id="topAcc" class="badge">ACC --</span>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="主导航">
+  <button data-view="home" class="on">[首页]</button>
+  <button data-view="practice">[刷题]</button>
+  <button data-view="graph">[图谱]</button>
+  <button data-view="visual">[可视化]</button>
+  <button data-view="formula">[公式]</button>
+  <button data-view="wrong">[错题]</button>
+  <button data-view="stats">[数据]</button>
+</nav>
+<main id="main">
+
+  <!-- HOME -->
+  <section id="view-home" class="view on">
+    <div class="hero panel">
+      <div class="hero-tag">// FINAL_EXAM_PREP</div>
+      <h1 class="glitch" data-text="EXAM//OS">EXAM//OS</h1>
+      <p class="hero-sub">复变函数 × 理论力学 · 期末刷题终端</p>
+      <div class="countdown" id="countdown"></div>
+      <div class="hero-actions">
+        <button class="btn primary" id="btnSmart">[ 今日混合练习 ]</button>
+        <button class="btn" id="btnRandom">[ 随机 20 题 ]</button>
+        <button class="btn" id="btnWrong">[ 错题重练 ]</button>
+        <button class="btn" id="btnFav">[ 收藏练习 ]</button>
+      </div>
+    </div>
+    <div class="stat-grid" id="homeStats"></div>
+    <div class="panel" id="duePanel"></div>
+    <div class="panel">
+      <div class="panel-head"><span>&gt; COURSE//SELECT</span><span class="dim">点击章节直接开始</span></div>
+      <div id="homeChapters"></div>
+    </div>
+    <div class="panel dim small">
+      <span>数据保存在本机浏览器 · </span><button class="linkbtn" id="btnReset">[重置全部进度]</button>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="view-practice" class="view">
+    <div id="practiceSetup">
+      <div class="panel">
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v3.0</span></div>
+        <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
+          <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
+        </div></div>
+        <div class="form-row"><label>章节</label><div class="chips" id="setupChapter"></div></div>
+        <div class="form-row"><label>题型</label><div class="chips" id="setupType">
+          <button data-v="all" class="chip on">全部</button><button data-v="choice" class="chip">选择</button><button data-v="judge" class="chip">判断</button><button data-v="discrimination" class="chip">辨析</button>
+        </div></div>
+        <div class="form-row"><label>难度</label><div class="chips" id="setupDiff">
+          <button data-v="all" class="chip on">全部</button><button data-v="1" class="chip">★</button><button data-v="2" class="chip">★★</button><button data-v="3" class="chip">★★★</button>
+        </div></div>
+        <div class="form-row"><label>模式</label><div class="chips" id="setupMode">
+          <button data-v="smart" class="chip on">智能（含到期错题）</button><button data-v="random" class="chip">随机</button><button data-v="exam" class="chip">限时模拟</button><button data-v="favorite" class="chip">收藏</button>
+        </div></div>
+        <div class="setup-info" id="setupInfo"></div>
+        <button class="btn primary" id="startSession">[ 启动刷题 ]</button>
+      </div>
+    </div>
+    <div id="practiceSession" hidden>
+      <div class="session-top">
+        <div id="sessionMeta" class="small"></div>
+        <div class="session-tools">
+          <span id="sessionTimer" class="timer" hidden></span>
+          <button class="mini" id="btnHint">[线索]</button>
+          <button class="mini" id="btnStar">[☆ 收藏]</button>
+          <button class="mini" id="btnFormulaDrawer">[公式]</button>
+        </div>
+      </div>
+      <div class="progress"><div id="sessionBar"></div></div>
+      <div class="qcard panel" id="questionCard"></div>
+      <div class="qactions">
+        <button id="btnSubmit" class="btn primary">[ 提交答案 ]</button>
+        <button id="btnNext" class="btn primary" hidden>[ 下一题 → ]</button>
+        <button id="btnQuit" class="btn ghost">[ 退出 ]</button>
+      </div>
+    </div>
+    <div id="practiceResult" hidden>
+      <div class="panel result-box" id="resultBox"></div>
+    </div>
+  </section>
+
+  <!-- GRAPH -->
+  <section id="view-graph" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; KNOWLEDGE//GRAPH</span><span class="dim">点击节点导航</span></div>
+      <div class="chips" id="graphCourse" style="margin-bottom:8px"><button class="chip on" data-v="complex">复变函数</button><button class="chip" data-v="mech">理论力学</button></div>
+      <div class="graph-wrap"><svg id="graphSvg" viewBox="40 20 600 500" role="img" aria-label="知识图谱"></svg></div>
+      <div id="graphDetail" class="graph-detail dim">点击任意节点查看章节</div>
+    </div>
+    <div class="legend"><span class="dot complex"></span>复变函数 <span class="dot mech"></span>理论力学 <span class="dot edge"></span>知识依赖线</div>
+  </section>
+
+  <!-- VISUAL -->
+  <section id="view-visual" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; VISUAL//COMPLEX</span><span class="dim">域着色 · 相图</span></div>
+      <div class="chips vis-funcs" id="visFuncs"></div>
+      <div class="vis-wrap">
+        <canvas id="visCanvas" width="420" height="420" aria-label="复变函数域着色"></canvas>
+        <canvas id="visOverlay" width="420" height="420" aria-label="坐标网格与采样点"></canvas>
+      </div>
+      <div class="vis-controls">
+        <label for="visRange">视野 ± <span id="visRangeTxt">3.0</span></label>
+        <input type="range" id="visRange" class="range" min="1.2" max="5" step="0.1" value="3" aria-label="视野范围">
+        <button class="chip on" id="visGrid">[ 网格 + 单位圆 ]</button>
+      </div>
+      <div class="vis-readout" id="visReadout">点击 / 触摸画布，读取 z 与 f(z)（含数值导数）</div>
+      <div class="vis-info" id="visInfo"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span>&gt; HOW//TO_READ</span><span class="dim">色相 = 辐角 · 亮度 = 模</span></div>
+      <div class="legend-row">
+        <div class="hue-wheel" aria-hidden="true"></div>
+        <div class="helper">
+          <div><b>色相</b>：f(z) 的辐角（绕一圈 360°）</div>
+          <div><b>亮度</b>：|f(z)| 的大小；零点偏暗，极点偏亮</div>
+          <div><b>点击画布</b>：显示 z、f(z)、|f(z)|、arg f(z) 和数值导数 f'(z)</div>
+        </div>
+      </div>
+      <div class="small dim" style="margin-top:6px">这张“相图”里，颜色绕一圈代表辐角转一圈，拉伸/压缩代表模的变化。重点看：z² 的角域翻倍、1/z 的极点、e^z 的周期条带、分式线性的保圆、Joukowski 的线段割线。</div>
+    </div>
+  </section>
+
+  <!-- FORMULA -->
+  <section id="view-formula" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; FORMULA//INDEX</span><span class="dim">必背 + 速查</span></div>
+      <input id="formulaSearch" class="input" placeholder="搜索：柯西 / 留数 / 拉氏 / 惯量 / 泊松括号 ..." autocomplete="off">
+      <div class="chips" id="formulaFilters"></div>
+    </div>
+    <div id="formulaList"></div>
+  </section>
+
+  <!-- WRONG -->
+  <section id="view-wrong" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; WRONG//BOOK</span><span class="dim">答错后 2 天自动混入新题</span></div>
+      <div id="wrongSummary" class="small"></div>
+      <div class="wrong-actions"><button class="btn primary" id="btnWrongAll">[ 立即重练全部错题 ]</button></div>
+    </div>
+    <div id="wrongList"></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="view-stats" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v3.0</span></div>
+      <div class="stat-grid" id="statsCards"></div>
+      <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
+        <button class="btn" id="btnExport">[ 导出进度 ]</button>
+        <button class="btn" id="btnImport">[ 导入进度 ]</button>
+        <input type="file" id="importFile" accept=".json" hidden>
+      </div>
+    </div>
+    <div class="panel"><div class="panel-head"><span>&gt; CHAPTER//MASTERY</span><span class="dim">章节掌握度</span></div><div id="statsChapters"></div></div>
+    <div class="panel"><div class="panel-head"><span>&gt; TYPE//DIFFICULTY</span><span class="dim">题型 / 难度正确率</span></div><div id="statsTypes"></div></div>
+    <div class="panel"><div class="panel-head"><span>&gt; ACTIVITY//14D</span><span class="dim">近两周练习量</span></div><div id="statsActivity"></div></div>
+  </section>
+
+</main>
+
+<!-- formula drawer modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head"><span>&gt; QUICK//FORMULA</span><button class="mini" id="modalClose">[X]</button></div>
+    <input id="modalSearch" class="input" placeholder="在本章公式里搜索...">
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+</body>
+</html>
