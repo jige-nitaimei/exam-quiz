@@ -13,12 +13,13 @@
   <script defer src="./data/formulas.js"></script>
   <script defer src="./data/graph.js"></script>
   <script defer src="./data/seed.js"></script>
+  <script defer src="./js/worked.js"></script>
   <script defer src="./js/app.js"></script>
 </head>
 <body>
 <div class="crt" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v3.2</span></div>
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v4.0</span></div>
   <div class="topmeta">
     <span id="topStreak" class="badge">STREAK --</span>
     <span id="topAcc" class="badge">ACC --</span>
@@ -29,6 +30,7 @@
   <button data-view="practice">[刷题]</button>
   <button data-view="graph">[图谱]</button>
   <button data-view="visual">[可视化]</button>
+  <button data-view="worked">[大题]</button>
   <button data-view="formula">[公式]</button>
   <button data-view="wrong">[错题]</button>
   <button data-view="stats">[数据]</button>
@@ -64,7 +66,7 @@
   <section id="view-practice" class="view">
     <div id="practiceSetup">
       <div class="panel">
-        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v3.2</span></div>
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v4.0</span></div>
         <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
           <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
         </div></div>
@@ -147,6 +149,35 @@
     </div>
   </section>
 
+  <!-- WORKED -->
+  <section id="view-worked" class="view">
+    <div class="panel">
+      <div class="panel-head"><span>&gt; BIG//PROBLEM_ATLAS</span><span class="dim">高频大题 · 分幕图解</span></div>
+      <div class="chips" id="workedList"></div>
+      <div class="worked-title" id="workedTitle"></div>
+      <div class="worked-meta" id="workedMeta"></div>
+      <div class="worked-problem" id="workedProblem"></div>
+    </div>
+    <div class="panel">
+      <div class="worked-stage"><canvas id="workedCanvas" width="640" height="420" aria-label="大题图解"></canvas></div>
+      <div class="worked-param" id="workedParamWrap" hidden>
+        <span id="workedParamLabel"></span>
+        <input type="range" id="workedParam" class="range">
+        <span id="workedParamVal"></span>
+        <span id="workedParamNote" class="dim"></span>
+      </div>
+      <div class="worked-controls">
+        <button class="btn" id="workedPrev">[ ← 上一幕 ]</button>
+        <div class="worked-dots" id="workedDots"></div>
+        <button class="btn primary" id="workedNext">[ 下一幕 → ]</button>
+      </div>
+      <div class="worked-step-label" id="workedStepLabel"></div>
+      <div class="worked-caption" id="workedCaption"></div>
+      <div class="worked-formula" id="workedFormula"></div>
+    </div>
+    <div class="panel small dim">这里不是背答案：每一幕都对应一张图，把“奇点在哪里、围道怎么走、为什么可以套这个定理、结果为什么长这样”拆开看。带滑块的题可以拖动，观察奇点进出围道、边界点移动时像点怎么变。目前整理了 6 类高频大题；如果你有老师给的往年卷/真题，发我，我可以按原题继续追加分幕。</div>
+  </section>
+
   <!-- FORMULA -->
   <section id="view-formula" class="view">
     <div class="panel">
@@ -170,7 +201,7 @@
   <!-- STATS -->
   <section id="view-stats" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v3.2</span></div>
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v4.0</span></div>
       <div class="stat-grid" id="statsCards"></div>
       <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
         <button class="btn" id="btnExport">[ 导出进度 ]</button>
