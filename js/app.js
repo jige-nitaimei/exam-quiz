@@ -1119,6 +1119,7 @@ function openVisualHint(){
   math($('#hintText'));
   buildHintControls(v);
   drawVisualHint();
+  if ($('#hint3D')) $('#hint3D').hidden = !(v.engine === 'domain');
   if ($('#hintSimilar')) $('#hintSimilar').hidden = false;
   if (v.worked) $('#hintWorked').hidden = false; else $('#hintWorked').hidden = true;
   $('#hintModal').hidden = false;
@@ -1133,12 +1134,25 @@ function openPaperHint(q, v){
   math($('#hintText'));
   buildHintControls(v);
   drawVisualHint();
+  if ($('#hint3D')) $('#hint3D').hidden = !(v.engine === 'domain');
   if ($('#hintSimilar')) $('#hintSimilar').hidden = true;
   if (v.worked) $('#hintWorked').hidden = false; else $('#hintWorked').hidden = true;
   $('#hintModal').hidden = false;
 }
 function closeVisualHint(){
   var modal = $('#hintModal'); if (modal) modal.hidden = true;
+}
+function start3DHint(){
+  if (!hintState || hintState.engine !== 'domain') return;
+  var fn = (hintState.params && hintState.params.fn) || 'z2';
+  var zoom = (hintState.params && hintState.params.zoom) || 2.8;
+  var oldTitle = hintState.title || '解析函数';
+  hintState = {engine:'surface3d', title:'3D 曲面 · ' + oldTitle, caption:'高度表示 |f(z)|，颜色表示 arg f(z)；拖动旋转/俯仰看立体相图。', params:{fn:fn, zoom:zoom, yaw:35, pitch:55}, controls:[{type:'range',key:'yaw',label:'水平旋转',min:0,max:360,step:5,value:35},{type:'range',key:'pitch',label:'俯仰角',min:20,max:80,step:2,value:55}]};
+  var btn = $('#hint3D'); if (btn) btn.hidden = true;
+  $('#hintTitle').textContent = '> 3D//VISUAL · ' + oldTitle;
+  $('#hintText').innerHTML = hintState.caption;
+  buildHintControls(hintState);
+  drawVisualHint();
 }
 function openWorked(id){
   var list = window.WORKED_PROBLEMS || [];
@@ -1186,6 +1200,7 @@ function init(){
   var ic = $('#inlineClose'); if (ic) ic.addEventListener('click', closeInlineHint);
   var isim = $('#inlineSimilar'); if (isim) isim.addEventListener('click', startSimilarFromHint);
   var hsim = $('#hintSimilar'); if (hsim) hsim.addEventListener('click', startSimilarFromHint);
+  var h3d = $('#hint3D'); if (h3d) h3d.addEventListener('click', start3DHint);
   $('#btnHint').addEventListener('click', revealHint);
   $('#hintClose').addEventListener('click', closeVisualHint);
   $('#hintModal').addEventListener('click', function(e){ if (e.target === $('#hintModal')) closeVisualHint(); });
