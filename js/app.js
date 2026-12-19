@@ -1119,6 +1119,21 @@ function openVisualHint(){
   math($('#hintText'));
   buildHintControls(v);
   drawVisualHint();
+  if ($('#hintSimilar')) $('#hintSimilar').hidden = false;
+  if (v.worked) $('#hintWorked').hidden = false; else $('#hintWorked').hidden = true;
+  $('#hintModal').hidden = false;
+}
+function openPaperHint(q, v){
+  if (!q || !v) { toast('这个考点暂未绑定图解'); return; }
+  hintState = v;
+  $('#hintTitle').textContent = '> 真题//VISUAL · ' + (v.title || q.topic || '');
+  $('#hintQuestion').innerHTML = q.question || '';
+  math($('#hintQuestion'));
+  $('#hintText').innerHTML = (v.caption || '') + '<div class="hint-meta">真题图解：先看图，再回到上面的解答步骤。</div><div class="hint-meta">' + esc(q.topic || '') + '</div>';
+  math($('#hintText'));
+  buildHintControls(v);
+  drawVisualHint();
+  if ($('#hintSimilar')) $('#hintSimilar').hidden = true;
   if (v.worked) $('#hintWorked').hidden = false; else $('#hintWorked').hidden = true;
   $('#hintModal').hidden = false;
 }
@@ -1198,6 +1213,7 @@ function init(){
   switchView('home');
   renderTop();
 }
+window.openPaperHint = openPaperHint;
 window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, renderWorked:renderWorked, openWorked:openWorked, openVisualHint:openVisualHint, openInlineHint:openInlineHint, hideInlineHint:hideInlineHint, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById };
 document.addEventListener('DOMContentLoaded', init);
 })();
