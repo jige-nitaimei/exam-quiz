@@ -1,9 +1,18 @@
 (function(){
 'use strict';
-var pstate = {paper:0, question:0, step:0, showAnswer:false, hideSolution:false, view:0, coachOpen:false};
+var pstate = {paper:0, question:0, step:0, showAnswer:false, hideSolution:false, view:0, coachOpen:false, coachLevel:0, mockActive:false, mockSubmitted:false, mockStart:0, mockEnd:0, mockResult:null, mockTimer:null, reviewQueue:null, reviewIndex:0};
 var paperMarks = {};
 try { paperMarks = JSON.parse(localStorage.getItem('EXAM_QUIZ_PAPER_MARKS') || '{}') || {}; } catch(e) { paperMarks = {}; }
 function savePaperMarks(){ try { localStorage.setItem('EXAM_QUIZ_PAPER_MARKS', JSON.stringify(paperMarks)); } catch(e){} }
+function syncPaperMarks(){
+  try {
+    if (!window.__EXAM_QUIZ__ || !window.__EXAM_QUIZ__.state) return;
+    var st = window.__EXAM_QUIZ__.state, out = {};
+    Object.keys(st.records || {}).forEach(function(id){ if (st.records[id] && st.records[id].aMark) out[id] = st.records[id].aMark; });
+    paperMarks = out;
+    savePaperMarks();
+  } catch(e) {}
+}
 function $(s){ return document.querySelector(s); }
 function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -28,20 +37,43 @@ function baseHintFor(q){
   if (q.ch && window.visualHintFor) return window.visualHintFor({course:'complex', ch:q.ch, topic:q.topic || '', q:q.question || '', type:'choice'});
   return null;
 }
-function hintFor(q){
-  var b = baseHintFor(q);
+function mkDomain(fn, title, zoom){
+  zoom = zoom || 2.8;
+  return {engine:'domain', title:title || ('辅助视角 · ' + fn), params:{fn:fn,zoom:zoom}, controls:[{type:'range',key:'zoom',label:'视野 R',min:1.5,max:4.5,step:0.1,value:zoom}]};
+}
+function altHintFor(q, b){
   if (!b) return null;
-  if (pstate.view && b.engine === 'domain') {
+  if (b.engine === 'domain') {
     var fn = (b.params && b.params.fn) || 'z2';
     var zoom = (b.params && b.params.zoom) || 2.8;
     return {engine:'surface3d', title:'3D 曲面 · ' + (b.title || '解析函数'), params:{fn:fn,zoom:zoom,yaw:35,pitch:55}, controls:[{type:'range',key:'yaw',label:'水平旋转',min:0,max:360,step:5,value:35},{type:'range',key:'pitch',label:'俯仰角',min:20,max:80,step:2,value:55}]};
   }
-  if (pstate.view && b.engine === 'surface3d') {
+  if (b.engine === 'surface3d') {
     var f2 = (b.params && b.params.fn) || 'z2';
     var z2 = (b.params && b.params.zoom) || 2.8;
-    return {engine:'domain', title:'2D 域着色 · ' + (b.title || '解析函数'), params:{fn:f2,zoom:z2}, controls:[{type:'range',key:'zoom',label:'视野 R',min:1.5,max:4.5,step:0.1,value:z2}]};
+    return mkDomain(f2, '2D 域着色 · ' + (b.title || '解析函数'), z2);
   }
-  return b;
+  var ch = Number(q.ch);
+  if (ch === 6) {
+    if (b.engine === 'unitcircle') return {engine:'residue', title:'辅助视角 · 上半圆留数', params:{R:2.5}, controls:[{type:'range',key:'R',label:'围道半径 R',min:0.5,max:3.2,step:0.1,value:2.5}]};
+    return {engine:'unitcircle', title:'辅助视角 · 单位圆', params:{inside:-0.5,outside:-2,theta:0}, controls:[{type:'range',key:'theta',label:'θ（度）',min:0,max:360,step:10,value:0}]};
+  }
+  if (ch === 3) {
+    if (b.engine === 'path') return {engine:'residue', title:'辅助视角 · 围道与留数', params:{R:2.5}, controls:[{type:'range',key:'R',label:'围道半径 R',min:0.5,max:3.2,step:0.1,value:2.5}]};
+    return {engine:'path', title:'辅助视角 · 路径参数化', params:{path:[[-1,0],[1,0]],title:'-1 → 1'}};
+  }
+  if (ch === 4) return mkDomain('z2', '辅助视角 · 调和与解析对照');
+  if (ch === 5) return mkDomain('z2', '辅助视角 · 收敛/奇点对照');
+  if (ch === 7) return mkDomain('log', '辅助视角 · Log z 的割线');
+  if (ch === 8) return mkDomain('z2', '辅助视角 · 幂映射对照');
+  if (ch === 9) return mkDomain('z2', '辅助视角 · 指数/幂对照');
+  return mkDomain('z2', '辅助视角 · z² 域着色');
+}
+function hintFor(q){
+  var b = baseHintFor(q);
+  if (!b) return null;
+  if (!pstate.view) return b;
+  return altHintFor(q, b) || b;
 }
 function coachFor(q){
   var ch = Number(q.ch), topic = q.topic || '';
@@ -60,10 +92,18 @@ function coachFor(q){
 }
 function renderCoach(q){
   var box = $('#paperCoach'); if (!box) return;
-  if (!pstate.coachOpen) { box.hidden = true; box.innerHTML = ''; return; }
+  if (!pstate.coachOpen || pstate.mockActive || pstate.mockSubmitted) { box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false;
-  box.innerHTML = '<b>先别算，问自己三步：</b><ol><li>这题考哪一类？</li><li>关键对象（奇点 / 展开中心 / 边界 / 初值）是什么？</li><li>第一步准备写什么公式或变换？</li></ol><div class="coach-hint">' + coachFor(q) + '</div>';
+  var steps = q.steps || [], lv = pstate.coachLevel || 0;
+  var html = '<b>先别算，问自己三步：</b><ol><li>这题考哪一类？</li><li>关键对象（奇点 / 展开中心 / 边界 / 初值）是什么？</li><li>第一步准备写什么公式或变换？</li></ol><div class="coach-hint"><b>提示 1（看方向）：</b>' + coachFor(q) + '</div>';
+  if (lv >= 1) html += '<div class="coach-step"><b>提示 2（先用考点定位）：</b>' + (q.topic ? ('本题考点：' + esc(q.topic) + '。') : '把条件翻译成“奇点 / 环域 / 边界 / 初值”。') + '</div>';
+  if (lv >= 2) html += '<div class="coach-step"><b>提示 3（只先看第一步）：</b>' + (steps.length ? (steps[0].text || '') : '先写出定义/公式。') + '</div>';
+  if (lv >= 3) html += '<div class="coach-step"><b>提示 4：</b>现在可以看完整解答；建议先自己补完中间步骤，再对照。</div>';
+  html += '<div class="coach-actions">' + (lv < 3 ? '<button class="mini" id="paperCoachNext">[ 下一步提示 ]</button>' : '<button class="mini" id="paperCoachReveal">[ 展开完整解答 ]</button>') + '<span class="small dim">提示逐级展开，不直接跳到答案</span></div>';
+  box.innerHTML = html;
   math(box);
+  var next = $('#paperCoachNext'); if (next) next.addEventListener('click', function(){ pstate.coachLevel = Math.min(3, (pstate.coachLevel || 0) + 1); renderPaperQuestion(); });
+  var reveal = $('#paperCoachReveal'); if (reveal) reveal.addEventListener('click', function(){ pstate.hideSolution = false; pstate.showAnswer = true; pstate.coachOpen = false; renderPaperQuestion(); });
 }
 function drawPaperVisual(){
   var cv = $('#paperCanvas'); if (!cv) return;
@@ -73,7 +113,70 @@ function drawPaperVisual(){
   if (h && window.visualHintDraw) window.visualHintDraw(ctx, h);
   else { ctx.fillStyle = '#06110b'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle = '#7ea88c'; ctx.font='14px monospace'; ctx.fillText('本题暂无图像', 24, 34); }
 }
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function fmtTime(ms){ var s = Math.max(0, Math.ceil(ms / 1000)); var m = Math.floor(s / 60); var ss = s % 60; var h = Math.floor(m / 60); m = m % 60; return (h ? (h + ':' + pad2(m)) : pad2(m)) + ':' + pad2(ss); }
+function markCounts(p){
+  var known = 0, half = 0, wrong = 0, total = 0;
+  (p.questions || []).forEach(function(q){ if (!q.id) return; total++; var m = paperMarks[q.id]; if (m === 'known') known++; else if (m === 'shaky') half++; else if (m === 'wrong') wrong++; });
+  return {known:known, half:half, wrong:wrong, total:total, unmarked:Math.max(0, total - known - half - wrong)};
+}
+function tickMock(){
+  if (!pstate.mockActive) return;
+  var left = pstate.mockEnd - Date.now();
+  if (left <= 0) { finishMock(true); return; }
+  var el = $('#paperMockTimer'); if (el) el.textContent = '模考剩余 ' + fmtTime(left);
+}
+function startMock(){
+  var p = curPaper(); if (!p || !p.questions || !p.questions.length || pstate.mockActive) return;
+  pstate.mockActive = true; pstate.mockSubmitted = false; pstate.mockResult = null;
+  pstate.mockStart = Date.now(); pstate.mockEnd = pstate.mockStart + (Number(p.durationMin) || 120) * 60000;
+  pstate.showAnswer = false; pstate.hideSolution = true; pstate.coachOpen = false; pstate.view = 0;
+  pstate.question = 0; pstate.step = 0; pstate.reviewQueue = null;
+  if (pstate.mockTimer) clearInterval(pstate.mockTimer);
+  pstate.mockTimer = setInterval(tickMock, 1000);
+  renderPapers();
+}
+function finishMock(auto){
+  if (!pstate.mockActive) return;
+  if (pstate.mockTimer) { clearInterval(pstate.mockTimer); pstate.mockTimer = null; }
+  var p = curPaper(); var c = markCounts(p);
+  pstate.mockActive = false; pstate.mockSubmitted = true;
+  pstate.mockResult = {auto:!!auto, elapsed:pstate.mockStart ? (Date.now() - pstate.mockStart) : 0, known:c.known, half:c.half, wrong:c.wrong, total:c.total, unmarked:c.unmarked, score:c.known + 0.5 * c.half, paper:p.id};
+  pstate.hideSolution = true; pstate.showAnswer = false;
+  renderPapers();
+}
+function reviewMock(){ pstate.mockSubmitted = false; pstate.mockResult = null; pstate.hideSolution = false; pstate.showAnswer = false; renderPapers(); }
+function exitMock(silent){
+  if (!pstate.mockActive) return;
+  if (!silent && !confirm('退出整卷模考？当前标记会保留。')) return;
+  if (pstate.mockTimer) { clearInterval(pstate.mockTimer); pstate.mockTimer = null; }
+  pstate.mockActive = false; pstate.mockSubmitted = false; pstate.mockResult = null; pstate.hideSolution = false; pstate.showAnswer = false; pstate.question = 0; renderPapers();
+}
+function renderMockUI(){
+  var bar = $('#paperMockBar'); var res = $('#paperMockResult');
+  if (res) {
+    if (!pstate.mockSubmitted || !pstate.mockResult) { res.hidden = true; res.innerHTML = ''; }
+    else {
+      var r = pstate.mockResult;
+      var cc = markCounts(curPaper()); r.known = cc.known; r.half = cc.half; r.wrong = cc.wrong; r.unmarked = cc.unmarked; r.total = cc.total; r.score = cc.known + 0.5 * cc.half;
+      var pct = r.total ? Math.round(r.score / r.total * 100) : 0;
+      res.hidden = false;
+      res.innerHTML = '<div class="mock-result-head">整卷模考' + (r.auto ? ' · 时间到' : '') + '</div><div class="mock-result-score">' + r.score + '<small> / ' + r.total + '</small></div><div class="small">用时 ' + fmtTime(r.elapsed) + ' · 自评：真会 ' + r.known + ' / 半熟 ' + r.half + ' / 错 ' + r.wrong + ' / 未标 ' + r.unmarked + ' · 自评得分率 ' + pct + '%</div><div class="small dim" style="margin-top:4px">计分：真会 1 分，半熟 0.5 分，错 0 分；未标按 0 分。请先把每道题标记完再看结果。</div><div class="mock-result-actions"><button class="btn primary" id="paperMockReview">[ 开始复盘 ]</button><button class="btn" id="paperMockAgain">[ 再考一次 ]</button></div>';
+      var rb = $('#paperMockReview'); if (rb) rb.addEventListener('click', reviewMock);
+      var ab = $('#paperMockAgain'); if (ab) ab.addEventListener('click', function(){ pstate.mockSubmitted = false; pstate.mockResult = null; pstate.hideSolution = false; startMock(); });
+    }
+  }
+  if (bar) {
+    bar.hidden = !pstate.mockActive;
+    if (pstate.mockActive) {
+      var left = pstate.mockEnd - Date.now();
+      var tm = $('#paperMockTimer'); if (tm) tm.textContent = '模考剩余 ' + fmtTime(left);
+      var ct = $('#paperMockCount'); if (ct) { var p = curPaper(); var qs = (p && p.questions) || []; ct.textContent = '第 ' + (pstate.question + 1) + ' / ' + qs.length + ' 题'; }
+    }
+  }
+}
 function renderPapers(){
+  syncPaperMarks();
   var list = papers();
   var box = $('#paperList'); if (!box) return;
   if (!list.length) { box.innerHTML = '<span class="dim small">真题数据未加载</span>'; return; }
@@ -81,7 +184,10 @@ function renderPapers(){
   box.innerHTML = list.map(function(p, i){
     return '<button class="chip' + (i === pstate.paper ? ' on' : '') + '" data-i="' + i + '">' + esc(p.title || p.year) + '</button>';
   }).join('');
-  $$('#paperList .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.paper = parseInt(b.dataset.i, 10); pstate.question = 0; pstate.step = 0; pstate.showAnswer = false; pstate.hideSolution = false; pstate.view = 0; renderPapers(); }); });
+  $$('#paperList .chip').forEach(function(b){ b.addEventListener('click', function(){
+    if (pstate.mockActive) { if (!confirm('模考进行中，切换试卷会退出模考，继续？')) return; exitMock(true); }
+    pstate.paper = parseInt(b.dataset.i, 10); pstate.question = 0; pstate.step = 0; pstate.showAnswer = false; pstate.hideSolution = false; pstate.view = 0; pstate.coachLevel = 0; pstate.mockSubmitted = false; pstate.mockResult = null; pstate.reviewQueue = null; renderPapers();
+  }); });
   var p = curPaper();
   $('#paperMeta').textContent = p ? (p.meta || '') : '';
   var ready = list.filter(function(x){ return x.questions && x.questions.length; }).length;
@@ -99,13 +205,13 @@ function renderPapers(){
   qbox.innerHTML = p.questions.map(function(q, i){
     return '<button class="chip' + (i === pstate.question ? ' on' : '') + '" data-i="' + i + '">' + esc(q.no || ('第' + (i + 1) + '题')) + '</button>';
   }).join('');
-  $$('#paperQuestions .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.question = parseInt(b.dataset.i, 10); pstate.step = 0; pstate.showAnswer = false; pstate.view = 0; renderPapers(); }); });
+  $$('#paperQuestions .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.reviewQueue = null; pstate.question = parseInt(b.dataset.i, 10); pstate.step = 0; pstate.showAnswer = false; pstate.view = 0; pstate.coachLevel = 0; renderPapers(); }); });
   renderPaperQuestion();
 }
 function renderPaperQuestion(){
   var q = curQ(); if (!q) return;
   $('#paperQuestionTitle').textContent = q.no || '';
-  $('#paperQuestionMeta').textContent = q.topic ? ('考点：' + q.topic) : '';
+  $('#paperQuestionMeta').textContent = (q.topic ? ('考点：' + q.topic) : '') + (pstate.reviewQueue ? (' · A卷复习队列 ' + (pstate.reviewIndex + 1) + ' / ' + pstate.reviewQueue.length) : '');
   $('#paperQuestion').innerHTML = q.question || '';
   math($('#paperQuestion'));
   var ans = $('#paperAnswer');
@@ -116,17 +222,22 @@ function renderPaperQuestion(){
   if (note) { if (q.note) { note.innerHTML = '<b>说明 / 注意：</b>' + q.note; note.hidden = false; math(note); } else { note.innerHTML = ''; note.hidden = true; } }
   updatePaperMarks(q);
   var base = baseHintFor(q);
-  var canView = !!(base && (base.engine === 'domain' || base.engine === 'surface3d'));
+  var canView = !!base;
   if (!canView) pstate.view = 0;
-  var vb = $('#paperViewBtn'); if (vb) vb.hidden = !canView;
+  var mock = pstate.mockActive || pstate.mockSubmitted;
+  var vb = $('#paperViewBtn'); if (vb) vb.hidden = !canView || mock;
   var cb = $('#paperCoachBtn'); if (cb) cb.textContent = pstate.coachOpen ? '[ 收起教练 ]' : '[ 教练提示 ]';
+  if (cb) cb.hidden = mock;
   renderCoach(q);
   var steps = q.steps || [];
   var hide = !!pstate.hideSolution;
   var st = $('#paperSelfTest'); if (st) st.textContent = hide ? '[ 看解答 ]' : '[ 自测：隐藏解答 ]';
-  var sa = $('#paperShowAnswer'); if (sa) sa.hidden = hide;
-  var hb = $('#paperHintBtn'); if (hb) hb.hidden = hide;
-  var pw = $('#paperVisualWrap'); if (pw) pw.hidden = hide;
+  var sa = $('#paperShowAnswer'); if (sa) sa.hidden = hide || mock;
+  var hb = $('#paperHintBtn'); if (hb) hb.hidden = hide || mock;
+  var pw = $('#paperVisualWrap'); if (pw) pw.hidden = hide || mock;
+  var stb = $('#paperSelfTest'); if (stb) stb.hidden = mock;
+  var mb = $('#paperMockBtn'); if (mb) mb.hidden = pstate.mockActive || pstate.mockSubmitted;
+  renderMockUI();
   if (pstate.step >= steps.length) pstate.step = 0;
   var s = steps[pstate.step] || {};
   $('#paperStepLabel').textContent = steps.length ? ('第 ' + (pstate.step + 1) + ' / ' + steps.length + ' 步') : '';
@@ -139,8 +250,8 @@ function renderPaperQuestion(){
   $('#paperNext').textContent = pstate.step < steps.length - 1 ? '[ 下一步 → ]' : '[ 本题完成 ]';
   var qprev = $('#paperPrevQuestion'), qnext = $('#paperNextQuestion');
   var p = curPaper(), qs = (p && p.questions) || [];
-  if (qprev) qprev.disabled = pstate.question === 0;
-  if (qnext) qnext.disabled = pstate.question >= qs.length - 1;
+  if (qprev) qprev.disabled = pstate.reviewQueue ? pstate.reviewIndex === 0 : pstate.question === 0;
+  if (qnext) qnext.disabled = pstate.reviewQueue ? pstate.reviewIndex >= pstate.reviewQueue.length - 1 : pstate.question >= qs.length - 1;
   renderRelated(q);
   drawPaperVisual();
 }
@@ -153,24 +264,64 @@ function updatePaperMarks(q){
 }
 function renderRelated(q){
   var box = $('#paperRelated'); if (!box) return;
+  if (pstate.mockActive || pstate.mockSubmitted) { box.hidden = true; return; }
+  var groups = [];
   var items = [];
   papers().forEach(function(p, pi){
     (p.questions || []).forEach(function(q2, qi){
       if (q2.ch === q.ch && q2.id !== q.id) items.push({p:p, pi:pi, q:q2, qi:qi});
     });
   });
-  if (!items.length) { box.hidden = true; return; }
+  if (items.length) groups.push({label:'同章其他 A 卷真题', html:items.slice(0, 6).map(function(it){
+    return '<button class="chip" data-kind="a" data-p="' + it.pi + '" data-q="' + it.qi + '">' + esc((it.p.title || '') + ' · ' + (it.q.no || '')) + '</button>';
+  }).join('')});
+  var bank = window.QUESTION_BANK || [];
+  var exact = bank.filter(function(x){ return x.course === 'complex' && x.ch === q.ch && x.topic && x.topic === q.topic; });
+  var small = exact.length ? exact : bank.filter(function(x){ return x.course === 'complex' && x.ch === q.ch; });
+  if (small.length) groups.push({label:(exact.length ? '同考点小题' : '同章小题'), html:small.slice(0, 3).map(function(x){
+    return '<button class="chip" data-kind="small" data-id="' + esc(x.id) + '" title="' + esc(x.q || '') + '">' + esc(x.topic || x.id) + '</button>';
+  }).join('')});
+  var big = (window.WORKED_PROBLEMS || []).filter(function(x){ return x.ch === q.ch; });
+  if (big.length) groups.push({label:'同章大题', html:big.slice(0, 2).map(function(x){
+    return '<button class="chip" data-kind="worked" data-id="' + esc(x.id) + '">' + esc(x.short || x.title || x.id) + '</button>';
+  }).join('')});
+  var basics = (window.BASICS || []).filter(function(x){ return x.ch === q.ch; });
+  if (basics.length) groups.push({label:'同章基础', html:basics.slice(0, 2).map(function(x){
+    return '<button class="chip" data-kind="basic" data-id="' + esc(x.id) + '">' + esc(x.title || x.id) + '</button>';
+  }).join('')});
+  var gal = (window.GALLERY || []).filter(function(x){ return Number(x.ch) === Number(q.ch); });
+  if (gal.length) groups.push({label:'同章图像', html:gal.slice(0, 2).map(function(x){
+    return '<button class="chip" data-kind="gallery" data-id="' + esc(x.id) + '">' + esc(x.title.split('：')[0]) + '</button>';
+  }).join('')});
+  var types = [];
+  var cp = curPaper();
+  (window.EXAM_TYPES || []).forEach(function(t){ (t.examples || []).forEach(function(e){ if (cp && e.paper === cp.id && e.no === q.no) types.push(t); }); });
+  if (types.length) groups.push({label:'本题题型', html:types.slice(0, 2).map(function(x){
+    return '<button class="chip" data-kind="type" data-id="' + esc(x.id) + '">' + esc(x.title || x.id) + '</button>';
+  }).join('')});
+  if (!groups.length) { box.hidden = true; return; }
   box.hidden = false;
-  box.innerHTML = '<div class="paper-related-label">同章其他真题</div>' + items.slice(0, 8).map(function(it){
-    return '<button class="chip" data-p="' + it.pi + '" data-q="' + it.qi + '">' + esc((it.p.title || '') + ' · ' + (it.q.no || '')) + '</button>';
-  }).join('');
-  $$('#paperRelated .chip').forEach(function(b){ b.addEventListener('click', function(){ pstate.paper = parseInt(b.dataset.p, 10); pstate.question = parseInt(b.dataset.q, 10); pstate.step = 0; pstate.showAnswer = false; renderPapers(); window.scrollTo({top:0, behavior:'smooth'}); }); });
+  box.innerHTML = groups.map(function(g){ return '<div class="clue-group"><div class="clue-label">' + g.label + '</div>' + g.html + '</div>'; }).join('');
+  $$('#paperRelated .chip').forEach(function(b){ b.addEventListener('click', function(){
+    var k = b.dataset.kind;
+    if (k === 'a') { pstate.reviewQueue = null; pstate.paper = parseInt(b.dataset.p, 10); pstate.question = parseInt(b.dataset.q, 10); pstate.step = 0; pstate.showAnswer = false; renderPapers(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+    if (k === 'small' && window.__EXAM_QUIZ__ && window.__EXAM_QUIZ__.openSmallQuestion) { window.__EXAM_QUIZ__.openSmallQuestion(b.dataset.id); return; }
+    if (k === 'worked' && window.__EXAM_QUIZ__ && window.__EXAM_QUIZ__.openWorked) { window.__EXAM_QUIZ__.openWorked(b.dataset.id); return; }
+    if (k === 'basic' && window.openBasicCard) { window.openBasicCard(b.dataset.id); return; }
+    if (k === 'gallery' && window.openGalleryItem) { window.openGalleryItem(b.dataset.id); return; }
+    if (k === 'type' && window.openType) { window.openType(b.dataset.id); return; }
+  }); });
 }
 function movePaperQuestion(d){
+  if (pstate.reviewQueue && pstate.reviewQueue.length) {
+    var ni2 = pstate.reviewIndex + d;
+    if (ni2 < 0 || ni2 >= pstate.reviewQueue.length) return;
+    pstate.reviewIndex = ni2; showReviewAt(); return;
+  }
   var p = curPaper(); if (!p || !p.questions) return;
   var n = p.questions.length; var ni = pstate.question + d;
   if (ni < 0 || ni >= n) return;
-  pstate.question = ni; pstate.step = 0; pstate.showAnswer = false; renderPapers();
+  pstate.question = ni; pstate.step = 0; pstate.showAnswer = false; pstate.view = 0; pstate.coachLevel = 0; renderPapers();
 }
 function chapterName(ch){
   var names = {1:'复数与平面点集', 2:'解析函数', 3:'复变函数的积分', 4:'调和函数', 5:'级数展开', 6:'留数与围道', 7:'解析开拓与Γ', 8:'保形变换', 9:'拉普拉斯变换'};
@@ -220,10 +371,15 @@ function renderAnalysis(){
   math(body);
 }
 function initPapers(){
+  if (window.__EXAM_QUIZ__ && window.__EXAM_QUIZ__.migratePaperMarks) window.__EXAM_QUIZ__.migratePaperMarks(paperMarks);
+  syncPaperMarks();
   var hb = $('#paperHintBtn'); if (hb) hb.addEventListener('click', function(){ var q = curQ(); var v = hintFor(q); if (q && v && window.openPaperHint) window.openPaperHint(q, v); });
   var st = $('#paperSelfTest'); if (st) st.addEventListener('click', function(){ pstate.hideSolution = !pstate.hideSolution; if (pstate.hideSolution) pstate.showAnswer = false; renderPaperQuestion(); });
   var vb = $('#paperViewBtn'); if (vb) vb.addEventListener('click', function(){ pstate.view = pstate.view ? 0 : 1; renderPaperQuestion(); });
   var cb = $('#paperCoachBtn'); if (cb) cb.addEventListener('click', function(){ pstate.coachOpen = !pstate.coachOpen; renderPaperQuestion(); });
+  var mb = $('#paperMockBtn'); if (mb) mb.addEventListener('click', startMock);
+  var msub = $('#paperMockSubmit'); if (msub) msub.addEventListener('click', function(){ if (confirm('交卷？交卷后不能再改答案，但标记仍可调整。')) finishMock(false); });
+  var mcan = $('#paperMockCancel'); if (mcan) mcan.addEventListener('click', function(){ exitMock(false); });
   var show = $('#paperShowAnswer'); if (show) show.addEventListener('click', function(){ pstate.showAnswer = !pstate.showAnswer; renderPaperQuestion(); });
   var prev = $('#paperPrev'); if (prev) prev.addEventListener('click', function(){ if (pstate.step > 0) { pstate.step--; renderPaperQuestion(); } });
   var next = $('#paperNext'); if (next) next.addEventListener('click', function(){ var q = curQ(); if (!q) return; var n = (q.steps || []).length; if (pstate.step < n - 1) { pstate.step++; renderPaperQuestion(); } });
@@ -231,7 +387,9 @@ function initPapers(){
   var qnext = $('#paperNextQuestion'); if (qnext) qnext.addEventListener('click', function(){ movePaperQuestion(1); });
   $$('#paperMarks .paper-mark').forEach(function(b){ b.addEventListener('click', function(){
     var q = curQ(); if (!q) return;
-    if (paperMarks[q.id] === b.dataset.mark) delete paperMarks[q.id]; else paperMarks[q.id] = b.dataset.mark;
+    var next = paperMarks[q.id] === b.dataset.mark ? null : b.dataset.mark;
+    if (next) paperMarks[q.id] = next; else delete paperMarks[q.id];
+    if (window.__EXAM_QUIZ__ && window.__EXAM_QUIZ__.setAQuestionMark) window.__EXAM_QUIZ__.setAQuestionMark(q.id, next);
     savePaperMarks(); renderPaperQuestion(); renderAnalysis();
   }); });
   var at = $('#paperAnalysisToggle'); if (at) at.addEventListener('click', function(){ var b = $('#paperAnalysisBody'); if (!b) return; b.hidden = !b.hidden; at.textContent = b.hidden ? '[ 展开 ]' : '[ 收起 ]'; });
@@ -247,10 +405,30 @@ window.openPaperQuestion = function(paperId, no){
   var qs = list[pi].questions || [];
   for (var j = 0; j < qs.length; j++) if (qs[j].no === no) { qi = j; break; }
   if (qi < 0) return;
-  pstate.paper = pi; pstate.question = qi; pstate.step = 0; pstate.showAnswer = false;
+  if (pstate.mockActive) exitMock(true);
+  pstate.mockSubmitted = false; pstate.mockResult = null; pstate.reviewQueue = null;
+  pstate.paper = pi; pstate.question = qi; pstate.step = 0; pstate.showAnswer = false; pstate.view = 0; pstate.coachLevel = 0; pstate.mockSubmitted = false; pstate.mockResult = null;
   if (window.__EXAM_QUIZ__ && window.__EXAM_QUIZ__.switchView) window.__EXAM_QUIZ__.switchView('papers');
   else renderPapers();
   window.scrollTo({top: 0, behavior: 'smooth'});
+};
+function showReviewAt(){
+  var it = pstate.reviewQueue && pstate.reviewQueue[pstate.reviewIndex]; if (!it) return;
+  pstate.paper = it.paper; pstate.question = it.question; pstate.step = 0; pstate.showAnswer = false; pstate.hideSolution = true; pstate.view = 0; pstate.coachLevel = 0; pstate.mockSubmitted = false; pstate.mockResult = null;
+  if (window.__EXAM_QUIZ__ && window.__EXAM_QUIZ__.switchView) window.__EXAM_QUIZ__.switchView('papers'); else renderPapers();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+window.openPaperReview = function(mark){
+  var list = []; var st = window.__EXAM_QUIZ__ && window.__EXAM_QUIZ__.state;
+  papers().forEach(function(p, pi){ (p.questions || []).forEach(function(q, qi){
+    var r = st && st.records ? st.records[q.id] : null;
+    if (r && r.aMark === mark) list.push({paper:pi, question:qi, id:q.id, due:r.dueAt || 0});
+  }); });
+  if (!list.length) { if (window.__EXAM_QUIZ__ && window.__EXAM_QUIZ__.toast) window.__EXAM_QUIZ__.toast('还没有 A 卷' + (mark === 'wrong' ? '错题' : '半熟题')); return; }
+  if (pstate.mockActive) exitMock(true);
+  list.sort(function(a,b){ return a.due - b.due; });
+  pstate.reviewQueue = list; pstate.reviewIndex = 0; pstate.reviewMode = mark;
+  showReviewAt();
 };
 window.__PAPERS__ = pstate;
 })();
