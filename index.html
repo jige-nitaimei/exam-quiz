@@ -220,7 +220,7 @@
       <div class="paper-question" id="paperQuestion"></div>
       <div class="paper-answer" id="paperAnswer" hidden></div>
       <div class="paper-note" id="paperNote" hidden></div>
-      <div class="paper-answer-actions"><button class="mini" id="paperMockBtn">[ 整卷模考 ]</button><button class="mini" id="paperSelfTest">[ 自测：隐藏解答 ]</button><button class="mini" id="paperViewBtn" hidden>[ 换视角 ]</button><button class="mini" id="paperCoachBtn">[ 教练提示 ]</button><button class="mini" id="paperHintBtn">[ 互动图解 ]</button><button class="mini" id="paperShowAnswer">[ 显示答案 ]</button></div>
+      <div class="paper-answer-actions"><button class="mini" id="paperMockBtn">[ 整卷模考 ]</button><button class="mini" id="paperSelfTest">[ 自测：隐藏解答 ]</button><button class="mini" id="paperGalleryBtn">[ 本题图集 ]</button><button class="mini" id="paperViewBtn" hidden>[ 换视角 ]</button><button class="mini" id="paperCoachBtn">[ 教练提示 ]</button><button class="mini" id="paperHintBtn">[ 互动图解 ]</button><button class="mini" id="paperShowAnswer">[ 显示答案 ]</button></div>
       <div class="paper-coach" id="paperCoach" hidden></div>
       <div class="paper-marks" id="paperMarks"><span>这道题：</span><button class="mini paper-mark" data-mark="known">[ 真会 ]</button><button class="mini paper-mark" data-mark="shaky">[ 半熟 ]</button><button class="mini paper-mark" data-mark="wrong">[ 错 ]</button><span class="small dim" id="paperMarkInfo"></span></div>
       <div class="paper-related" id="paperRelated" hidden></div>
@@ -236,6 +236,10 @@
       <div class="worked-step-label" id="paperStepLabel"></div>
       <div class="worked-caption" id="paperCaption"></div>
       <div class="worked-formula" id="paperFormula"></div>
+    </div>
+    <div class="panel" id="paperGalleryWrap" hidden>
+      <div class="panel-head"><span>&gt; 本题//图集</span><span class="dim">主视角 + 辅助视角 + 同章基础图</span></div>
+      <div id="paperGallery" class="paper-gallery"></div>
     </div>
     <div class="panel small dim">A 卷真题由 PDF 原题整理；原卷没有参考答案，解答为本站补充。部分题存在定义/路径歧义，会在对应解答里标注。</div>
     <div class="panel" id="paperAnalysisPanel">
@@ -257,7 +261,7 @@
   <!-- FORMULA -->
   <section id="view-gallery" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; 图像//直觉库</span><span class="dim">基础枚举 · 34 张</span></div>
+      <div class="panel-head"><span>&gt; 图像//直觉库</span><span class="dim">基础枚举 · 50 张</span></div>
       <div class="chips" id="galleryFilters"></div>
       <div class="chips" id="galleryList"></div>
     </div>
