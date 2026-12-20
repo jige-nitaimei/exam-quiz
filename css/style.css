@@ -475,3 +475,11 @@ body[data-mode="light"] .gnode.complex rect{stroke:#4b8a94}
 body[data-mode="light"] .gnode.mech rect{stroke:#a56a2d}
 body[data-mode="light"] .gedge{stroke:#b7a98f}
 body[data-mode="light"] .gedge.hot{stroke:#075059}
+
+.paper-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pg-card{background:var(--panel2);border:1px solid var(--line);padding:6px;min-width:0}
+.pg-label{font-size:10px;color:var(--cyan);margin-bottom:3px}
+.pg-title{font-size:11px;color:var(--dim);min-height:2.8em;line-height:1.5;margin:4px 0}
+.paper-gallery canvas{display:block;width:100%;height:auto;background:#020b06;border:1px solid var(--line2)}
+.pg-open{font-size:10px}
+@media(max-width:640px){.paper-gallery{grid-template-columns:1fr}}
