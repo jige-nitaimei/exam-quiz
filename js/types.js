@@ -41,6 +41,6 @@ function init(){
   if(inp) inp.addEventListener('input', function(){ keyword=this.value.trim(); render(); });
   render();
 }
-window.openType=function(id){ var el=document.getElementById('type-'+id); if(!el) return; if(window.__EXAM_QUIZ__&&window.__EXAM_QUIZ__.switchView) window.__EXAM_QUIZ__.switchView('types'); setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); },1200); },80); };
+window.openType=function(id){ filter='all'; keyword=''; var inp=document.getElementById('typeSearch'); if(inp) inp.value=''; var fbox=document.getElementById('typeFilters'); if(fbox) Array.prototype.forEach.call(fbox.querySelectorAll('.chip'), function(x){ x.classList.toggle('on', x.dataset.f==='all'); }); render(); var el=document.getElementById('type-'+id); if(!el) return; if(window.__EXAM_QUIZ__&&window.__EXAM_QUIZ__.switchView) window.__EXAM_QUIZ__.switchView('types'); setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); },1200); },80); };
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
