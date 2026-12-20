@@ -26,11 +26,12 @@
   <script defer src="./js/gallery.js"></script>
   <script defer src="./js/app.js"></script>
 </head>
-<body data-theme="aurora">
+<body data-theme="aurora" data-mode="light">
 <div class="crt" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v8.8</span></div>
+  <div class="brand"><span class="prompt">&gt;</span> EXAM//OS <span class="ver">v9.0</span></div>
   <div class="topmeta">
+    <button id="modeBtn" class="badge" type="button" title="切换白日/深夜">[白日]</button>
     <button id="themeBtn" class="badge" type="button" title="切换配色">[配色·极光]</button>
     <span id="topStreak" class="badge">STREAK --</span>
     <span id="topAcc" class="badge">ACC --</span>
@@ -81,7 +82,7 @@
   <section id="view-practice" class="view">
     <div id="practiceSetup">
       <div class="panel">
-        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v8.8</span></div>
+        <div class="panel-head"><span>&gt; PRACTICE//CONFIG</span><span class="dim">v9.0</span></div>
         <div class="form-row"><label>科目</label><div class="chips" id="setupCourse">
           <button data-v="all" class="chip on">全部</button><button data-v="complex" class="chip">复变函数</button><button data-v="mech" class="chip">理论力学</button>
         </div></div>
@@ -212,12 +213,14 @@
     <div class="panel" id="paperQuestionWrap" hidden>
       <div class="panel-head"><span>&gt; QUESTION//INDEX</span><span class="dim">点题号切换</span></div>
       <div class="chips" id="paperQuestions"></div>
+      <div class="paper-mockbar" id="paperMockBar" hidden><span id="paperMockTimer"></span><span id="paperMockCount"></span><button class="mini" id="paperMockSubmit">[ 交卷 ]</button><button class="mini" id="paperMockCancel">[ 退出模考 ]</button></div>
+      <div class="paper-mock-result" id="paperMockResult" hidden></div>
       <div class="paper-qtitle" id="paperQuestionTitle"></div>
       <div class="small dim" id="paperQuestionMeta"></div>
       <div class="paper-question" id="paperQuestion"></div>
       <div class="paper-answer" id="paperAnswer" hidden></div>
       <div class="paper-note" id="paperNote" hidden></div>
-      <div class="paper-answer-actions"><button class="mini" id="paperSelfTest">[ 自测：隐藏解答 ]</button><button class="mini" id="paperViewBtn" hidden>[ 换视角 ]</button><button class="mini" id="paperCoachBtn">[ 教练提示 ]</button><button class="mini" id="paperHintBtn">[ 互动图解 ]</button><button class="mini" id="paperShowAnswer">[ 显示答案 ]</button></div>
+      <div class="paper-answer-actions"><button class="mini" id="paperMockBtn">[ 整卷模考 ]</button><button class="mini" id="paperSelfTest">[ 自测：隐藏解答 ]</button><button class="mini" id="paperViewBtn" hidden>[ 换视角 ]</button><button class="mini" id="paperCoachBtn">[ 教练提示 ]</button><button class="mini" id="paperHintBtn">[ 互动图解 ]</button><button class="mini" id="paperShowAnswer">[ 显示答案 ]</button></div>
       <div class="paper-coach" id="paperCoach" hidden></div>
       <div class="paper-marks" id="paperMarks"><span>这道题：</span><button class="mini paper-mark" data-mark="known">[ 真会 ]</button><button class="mini paper-mark" data-mark="shaky">[ 半熟 ]</button><button class="mini paper-mark" data-mark="wrong">[ 错 ]</button><span class="small dim" id="paperMarkInfo"></span></div>
       <div class="paper-related" id="paperRelated" hidden></div>
@@ -254,7 +257,8 @@
   <!-- FORMULA -->
   <section id="view-gallery" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; 图像//直觉库</span><span class="dim">基础枚举 · 22 张</span></div>
+      <div class="panel-head"><span>&gt; 图像//直觉库</span><span class="dim">基础枚举 · 34 张</span></div>
+      <div class="chips" id="galleryFilters"></div>
       <div class="chips" id="galleryList"></div>
     </div>
     <div class="panel">
@@ -272,6 +276,7 @@
     <div class="panel">
       <div class="panel-head"><span>&gt; BASIC//CONCEPTS</span><span class="dim">概念 → 定理 → 用法 → A 卷应用</span></div>
       <input id="basicSearch" class="input" placeholder="搜索：解析 / 留数 / 级数 / 保形 / 拉氏 ..." autocomplete="off">
+      <div class="chips" id="basicFilters"></div>
       <div id="basicList"></div>
     </div>
     <div class="panel">
@@ -287,7 +292,7 @@
     <div class="panel">
       <div class="panel-head"><span>&gt; WRONG//BOOK</span><span class="dim">答错 2 天 / 半熟 1 天后自动混入</span></div>
       <div id="wrongSummary" class="small"></div>
-      <div class="wrong-actions"><button class="btn primary" id="btnWrongAll">[ 立即重练全部错题 ]</button> <button class="btn" id="btnShakyAll">[ 重练全部半熟 ]</button></div>
+      <div class="wrong-actions"><button class="btn primary" id="btnWrongAll">[ 重练全部小题错题 ]</button> <button class="btn" id="btnShakyAll">[ 重练全部小题半熟 ]</button> <button class="btn" id="btnPaperWrong">[ A卷错题队列 ]</button> <button class="btn" id="btnPaperShaky">[ A卷半熟队列 ]</button></div>
     </div>
     <div id="wrongList"></div>
     <div class="panel" id="shakyPanel">
@@ -299,7 +304,7 @@
   <!-- STATS -->
   <section id="view-stats" class="view">
     <div class="panel">
-      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v8.8</span></div>
+      <div class="panel-head"><span>&gt; STATS//DASHBOARD</span><span class="dim">v9.0</span></div>
       <div class="stat-grid" id="statsCards"></div>
       <div class="result-actions" style="justify-content:flex-start;margin-top:8px">
         <button class="btn" id="btnExport">[ 导出进度 ]</button>
