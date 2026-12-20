@@ -32,7 +32,8 @@ window.GALLERY = [
         "paper": "a2324",
         "no": "1(2)"
       }
-    ]
+    ],
+    "ch": 2
   },
   {
     "id": "g02",
@@ -63,7 +64,8 @@ window.GALLERY = [
         "paper": "a2122",
         "no": "1(3)"
       }
-    ]
+    ],
+    "ch": 2
   },
   {
     "id": "g03",
@@ -94,7 +96,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "1(5)"
       }
-    ]
+    ],
+    "ch": 6
   },
   {
     "id": "g04",
@@ -125,7 +128,8 @@ window.GALLERY = [
         "paper": "a2526",
         "no": "3(3)"
       }
-    ]
+    ],
+    "ch": 2
   },
   {
     "id": "g05",
@@ -160,7 +164,8 @@ window.GALLERY = [
         "paper": "a2324",
         "no": "1(5)"
       }
-    ]
+    ],
+    "ch": 5
   },
   {
     "id": "g06",
@@ -191,7 +196,8 @@ window.GALLERY = [
         "paper": "a2526",
         "no": "2(6)"
       }
-    ]
+    ],
+    "ch": 5
   },
   {
     "id": "g07",
@@ -226,7 +232,8 @@ window.GALLERY = [
         "paper": "a2324",
         "no": "1(1)"
       }
-    ]
+    ],
+    "ch": 7
   },
   {
     "id": "g08",
@@ -257,7 +264,8 @@ window.GALLERY = [
         "paper": "a2324",
         "no": "1(1)"
       }
-    ]
+    ],
+    "ch": 7
   },
   {
     "id": "g09",
@@ -299,7 +307,8 @@ window.GALLERY = [
         "paper": "a2526",
         "no": "1(5)"
       }
-    ]
+    ],
+    "ch": 6
   },
   {
     "id": "g10",
@@ -341,7 +350,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "1(4)"
       }
-    ]
+    ],
+    "ch": 7
   },
   {
     "id": "g11",
@@ -376,7 +386,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "3(2)"
       }
-    ]
+    ],
+    "ch": 8
   },
   {
     "id": "g12",
@@ -407,7 +418,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "3(2)"
       }
-    ]
+    ],
+    "ch": 8
   },
   {
     "id": "g13",
@@ -443,7 +455,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "2(7)"
       }
-    ]
+    ],
+    "ch": 6
   },
   {
     "id": "g14",
@@ -477,7 +490,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "2(3)"
       }
-    ]
+    ],
+    "ch": 6
   },
   {
     "id": "g15",
@@ -511,7 +525,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "1(6)"
       }
-    ]
+    ],
+    "ch": 6
   },
   {
     "id": "g16",
@@ -549,7 +564,8 @@ window.GALLERY = [
         "paper": "a2223",
         "no": "1(2)"
       }
-    ]
+    ],
+    "ch": 4
   },
   {
     "id": "g17",
@@ -583,7 +599,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "3(1)"
       }
-    ]
+    ],
+    "ch": 9
   },
   {
     "id": "g18",
@@ -608,7 +625,8 @@ window.GALLERY = [
         }
       ]
     },
-    "examples": []
+    "examples": [],
+    "ch": 7
   },
   {
     "id": "g19",
@@ -641,7 +659,8 @@ window.GALLERY = [
         "paper": "a2324",
         "no": "1(3)"
       }
-    ]
+    ],
+    "ch": 3
   },
   {
     "id": "g20",
@@ -675,7 +694,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "2(1)"
       }
-    ]
+    ],
+    "ch": 5
   },
   {
     "id": "g21",
@@ -709,7 +729,8 @@ window.GALLERY = [
         "paper": "a2425",
         "no": "2(3)"
       }
-    ]
+    ],
+    "ch": 3
   },
   {
     "id": "g22",
@@ -750,6 +771,514 @@ window.GALLERY = [
       {
         "paper": "a2526",
         "no": "3(3)"
+      }
+    ],
+    "ch": 2
+  },
+  {
+    "id": "g23",
+    "ch": 1,
+    "kind": "复数",
+    "title": "n 次方根：等角分布",
+    "see": "$z^n=w$ 的 n 个根模相等，辐角相差 $2π/n$；拖动 n 看根怎么绕。",
+    "avoid": "n 次方根有 n 个值，不是 1 个；不要漏掉 $k=0,...,n-1$。",
+    "hint": {
+      "engine": "argand",
+      "params": {
+        "mode": "roots",
+        "n": 5,
+        "rot": 0
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "n",
+          "label": "n",
+          "min": 3,
+          "max": 8,
+          "step": 1,
+          "value": 5
+        },
+        {
+          "type": "range",
+          "key": "rot",
+          "label": "旋转角(度)",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 0
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2324",
+        "no": "1(1)"
+      },
+      {
+        "paper": "a1920",
+        "no": "1(2)"
+      }
+    ]
+  },
+  {
+    "id": "g24",
+    "ch": 1,
+    "kind": "复数",
+    "title": "螺旋点列与极限",
+    "see": "$z_n=ρ^n e^{inφ}$：$ρ<1$ 时螺旋趋于 0；$ρ≥1$ 时不趋于 0。",
+    "avoid": "模不缩小时，角度转也不抵消。",
+    "hint": {
+      "engine": "argand",
+      "params": {
+        "mode": "limit",
+        "n": 15,
+        "rho": 0.82,
+        "step": 0.7
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "n",
+          "label": "项数",
+          "min": 3,
+          "max": 20,
+          "step": 1,
+          "value": 15
+        },
+        {
+          "type": "range",
+          "key": "rho",
+          "label": "ρ",
+          "min": 0.6,
+          "max": 1.1,
+          "step": 0.02,
+          "value": 0.82
+        },
+        {
+          "type": "range",
+          "key": "step",
+          "label": "φ(弧度)",
+          "min": 0.1,
+          "max": 1.5,
+          "step": 0.05,
+          "value": 0.7
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "1(1)"
+      }
+    ]
+  },
+  {
+    "id": "g25",
+    "ch": 1,
+    "kind": "区域",
+    "title": "圆环/角域区域边界",
+    "see": "边界由圆弧和射线组成；判断连通、单连通、是否有洞。",
+    "avoid": "圆环是连通但非单连通；区域是开集。",
+    "hint": {
+      "engine": "argand",
+      "params": {
+        "mode": "region",
+        "r1": 1,
+        "r2": 2,
+        "a1": 20,
+        "a2": 80
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "r1",
+          "label": "内半径",
+          "min": 0.3,
+          "max": 1.5,
+          "step": 0.1,
+          "value": 1
+        },
+        {
+          "type": "range",
+          "key": "r2",
+          "label": "外半径",
+          "min": 1.5,
+          "max": 2.5,
+          "step": 0.1,
+          "value": 2
+        },
+        {
+          "type": "range",
+          "key": "a1",
+          "label": "起始角",
+          "min": 0,
+          "max": 120,
+          "step": 5,
+          "value": 20
+        },
+        {
+          "type": "range",
+          "key": "a2",
+          "label": "终止角",
+          "min": 30,
+          "max": 180,
+          "step": 5,
+          "value": 80
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "3(1)"
+      },
+      {
+        "paper": "a2425",
+        "no": "3(2)"
+      }
+    ]
+  },
+  {
+    "id": "g26",
+    "ch": 5,
+    "kind": "初等函数",
+    "title": "sin z 的 3D 曲面",
+    "see": "高度 $|sin z|$；虚方向双曲增长，实方向周期零点。",
+    "avoid": "复 sin 无界，实数“有界”直觉不适用。",
+    "hint": {
+      "engine": "surface3d",
+      "params": {
+        "fn": "sin",
+        "zoom": 2.8,
+        "yaw": 35,
+        "pitch": 55
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "yaw",
+          "label": "水平旋转",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 35
+        },
+        {
+          "type": "range",
+          "key": "pitch",
+          "label": "俯仰",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "value": 55
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2425",
+        "no": "1(5)"
+      },
+      {
+        "paper": "a2324",
+        "no": "1(5)"
+      }
+    ]
+  },
+  {
+    "id": "g27",
+    "ch": 5,
+    "kind": "初等函数",
+    "title": "cos z 的 3D 曲面",
+    "see": "高度 $|cos z|$；虚方向双曲增长，零点在 $π/2+kπ$。",
+    "avoid": "cos 的零点不是 kπ。",
+    "hint": {
+      "engine": "surface3d",
+      "params": {
+        "fn": "cos",
+        "zoom": 2.8,
+        "yaw": 35,
+        "pitch": 55
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "yaw",
+          "label": "水平旋转",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 35
+        },
+        {
+          "type": "range",
+          "key": "pitch",
+          "label": "俯仰",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "value": 55
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "2(6)"
+      }
+    ]
+  },
+  {
+    "id": "g28",
+    "ch": 6,
+    "kind": "奇点",
+    "title": "1/z 的 3D 曲面",
+    "see": "高度 $|1/z|$ 在 0 附近爆炸；颜色随辐角反转。",
+    "avoid": "0 是一阶极点；不是本性。",
+    "hint": {
+      "engine": "surface3d",
+      "params": {
+        "fn": "inv",
+        "zoom": 2.8,
+        "yaw": 35,
+        "pitch": 55
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "yaw",
+          "label": "水平旋转",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 35
+        },
+        {
+          "type": "range",
+          "key": "pitch",
+          "label": "俯仰",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "value": 55
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2425",
+        "no": "1(5)"
+      }
+    ]
+  },
+  {
+    "id": "g29",
+    "ch": 7,
+    "kind": "多值/分支",
+    "title": "√z 的 3D 曲面",
+    "see": "高度 $|√z|$；绕原点一圈值变号，割线在负实轴。",
+    "avoid": "√z 多值；先选分支。",
+    "hint": {
+      "engine": "surface3d",
+      "params": {
+        "fn": "sqrt",
+        "zoom": 2.8,
+        "yaw": 35,
+        "pitch": 55
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "yaw",
+          "label": "水平旋转",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 35
+        },
+        {
+          "type": "range",
+          "key": "pitch",
+          "label": "俯仰",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "value": 55
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2324",
+        "no": "1(1)"
+      }
+    ]
+  },
+  {
+    "id": "g30",
+    "ch": 8,
+    "kind": "保形",
+    "title": "Möbius 域着色",
+    "see": "$f(z)=(z-1)/(z+1)$：右半平面映成单位圆；$z=-1$ 是极点。",
+    "avoid": "圆/直线像仍为圆/直线；过 0 可能变直线。",
+    "hint": {
+      "engine": "domain",
+      "params": {
+        "fn": "mobius",
+        "zoom": 2.8
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "zoom",
+          "label": "视野 R",
+          "min": 1.5,
+          "max": 4.5,
+          "step": 0.1,
+          "value": 2.8
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "3(1)"
+      }
+    ]
+  },
+  {
+    "id": "g31",
+    "ch": 8,
+    "kind": "保形",
+    "title": "Joukowski 域着色",
+    "see": "单位圆映成线段；圆外域映成割线平面。",
+    "avoid": "圆内/外像不同；注意割线。",
+    "hint": {
+      "engine": "domain",
+      "params": {
+        "fn": "jouk",
+        "zoom": 2.8
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "zoom",
+          "label": "视野 R",
+          "min": 1.5,
+          "max": 4.5,
+          "step": 0.1,
+          "value": 2.8
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2425",
+        "no": "3(2)"
+      }
+    ]
+  },
+  {
+    "id": "g32",
+    "ch": 6,
+    "kind": "围道",
+    "title": "闭曲线与内部奇点",
+    "see": "拖半径 R，看奇点什么时候进入围道；积分只计内部。",
+    "avoid": "方向；高阶极点。",
+    "hint": {
+      "engine": "contour",
+      "params": {
+        "R": 2
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "R",
+          "label": "围道半径 R",
+          "min": 0.5,
+          "max": 3,
+          "step": 0.1,
+          "value": 2
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "2(2)"
+      }
+    ]
+  },
+  {
+    "id": "g33",
+    "ch": 4,
+    "kind": "解析/调和",
+    "title": "调和函数与共轭",
+    "see": "$u,v$ 等值线正交；绿色 u、紫色 v 相互共轭。",
+    "avoid": "调和是必要条件；有洞时共轭可能多值。",
+    "hint": {
+      "engine": "harmonic",
+      "params": {
+        "showV": true,
+        "showGrad": false
+      },
+      "controls": [
+        {
+          "type": "check",
+          "key": "showV",
+          "label": "显示 v 等值线",
+          "value": true
+        },
+        {
+          "type": "check",
+          "key": "showGrad",
+          "label": "显示梯度",
+          "value": false
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2425",
+        "no": "1(4)"
+      }
+    ]
+  },
+  {
+    "id": "g34",
+    "ch": 6,
+    "kind": "围道",
+    "title": "单位圆与留数",
+    "see": "圆心在 0，圆内极点才计入；$z=e^{iθ}$。",
+    "avoid": "$|z|<1$ 才计入；重根判阶。",
+    "hint": {
+      "engine": "unitcircle",
+      "params": {
+        "inside": -0.5,
+        "outside": -2,
+        "theta": 0
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "theta",
+          "label": "θ（度）",
+          "min": 0,
+          "max": 360,
+          "step": 10,
+          "value": 0
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "2(4)"
+      },
+      {
+        "paper": "a2425",
+        "no": "2(7)"
       }
     ]
   }
