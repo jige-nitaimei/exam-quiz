@@ -18,7 +18,7 @@ function render(){
   box.innerHTML=list.map(function(t){
     var ex=(t.examples||[]).map(function(e){ return '<button class="chip type-ex" data-paper="'+esc(e.paper)+'" data-no="'+esc(e.no)+'">'+esc(paperTitle(e.paper))+' · '+esc(e.no)+'</button>'; }).join('');
     var pats=(t.patterns||[]).map(function(p){ return '<li>'+p+'</li>'; }).join('');
-    return '<div class="type-card"><div class="tc-head"><span class="tc-section">'+esc(t.section)+'</span><span class="tc-title">'+esc(t.title)+'</span><span class="tc-tag">'+esc(t.tag||'')+'</span></div>'+
+    return '<div class="type-card" id="type-'+t.id+'"><div class="tc-head"><span class="tc-section">'+esc(t.section)+'</span><span class="tc-title">'+esc(t.title)+'</span><span class="tc-tag">'+esc(t.tag||'')+'</span></div>'+
       '<div class="tc-row"><b>常见考法</b><ul>'+pats+'</ul></div>'+
       '<div class="tc-row"><b>思路</b><div>'+t.idea+'</div></div>'+
       '<div class="tc-row tc-ex"><b>A 卷实例</b>'+(ex || '<span class="dim">近 7 年 A 卷未单独出现，作为低频保留</span>')+'</div></div>';
@@ -41,5 +41,6 @@ function init(){
   if(inp) inp.addEventListener('input', function(){ keyword=this.value.trim(); render(); });
   render();
 }
+window.openType=function(id){ var el=document.getElementById('type-'+id); if(!el) return; if(window.__EXAM_QUIZ__&&window.__EXAM_QUIZ__.switchView) window.__EXAM_QUIZ__.switchView('types'); setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); },1200); },80); };
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
