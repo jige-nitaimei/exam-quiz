@@ -1281,5 +1281,595 @@ window.GALLERY = [
         "no": "2(7)"
       }
     ]
+  },
+  {
+    "id": "g35",
+    "ch": 2,
+    "kind": "初等函数",
+    "title": "z² 的 3D 曲面",
+    "see": "高度 $|z²|$，颜色 $arg z²$；原点附近角度翻倍，模变平方。",
+    "avoid": "z² 不是多值；0 是 2 重零点。",
+    "hint": {
+      "engine": "surface3d",
+      "params": {
+        "fn": "z2",
+        "zoom": 2.8,
+        "yaw": 35,
+        "pitch": 55
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "yaw",
+          "label": "水平旋转",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 35
+        },
+        {
+          "type": "range",
+          "key": "pitch",
+          "label": "俯仰",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "value": 55
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "1(2)"
+      },
+      {
+        "paper": "a2324",
+        "no": "1(2)"
+      }
+    ]
+  },
+  {
+    "id": "g36",
+    "ch": 2,
+    "kind": "初等函数",
+    "title": "z³ 的 3D 曲面",
+    "see": "高度 $|z³|$，颜色 $arg z³$；角度放大 3 倍。",
+    "avoid": "0 是 3 重零点，不是 3 个不同零点。",
+    "hint": {
+      "engine": "surface3d",
+      "params": {
+        "fn": "z3",
+        "zoom": 2.8,
+        "yaw": 35,
+        "pitch": 55
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "yaw",
+          "label": "水平旋转",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 35
+        },
+        {
+          "type": "range",
+          "key": "pitch",
+          "label": "俯仰",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "value": 55
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2122",
+        "no": "1(3)"
+      }
+    ]
+  },
+  {
+    "id": "g37",
+    "ch": 8,
+    "kind": "保形",
+    "title": "Möbius 的 3D 曲面",
+    "see": "高度 $|(z-1)/(z+1)|$；z=-1 附近爆炸，右半平面压进单位圆。",
+    "avoid": "圆/直线像仍为圆/直线；z=-1 是极点。",
+    "hint": {
+      "engine": "surface3d",
+      "params": {
+        "fn": "mobius",
+        "zoom": 2.8,
+        "yaw": 35,
+        "pitch": 55
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "yaw",
+          "label": "水平旋转",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 35
+        },
+        {
+          "type": "range",
+          "key": "pitch",
+          "label": "俯仰",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "value": 55
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "3(1)"
+      }
+    ]
+  },
+  {
+    "id": "g38",
+    "ch": 8,
+    "kind": "保形",
+    "title": "Joukowski 的 3D 曲面",
+    "see": "高度 $|(z+1/z)/2|$；z=±1 附近折叠，单位圆映成线段。",
+    "avoid": "圆内/圆外像不同；注意割线。",
+    "hint": {
+      "engine": "surface3d",
+      "params": {
+        "fn": "jouk",
+        "zoom": 2.8,
+        "yaw": 35,
+        "pitch": 55
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "yaw",
+          "label": "水平旋转",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 35
+        },
+        {
+          "type": "range",
+          "key": "pitch",
+          "label": "俯仰",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "value": 55
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2425",
+        "no": "3(2)"
+      }
+    ]
+  },
+  {
+    "id": "g39",
+    "ch": 1,
+    "kind": "复数",
+    "title": "复数与共轭：几何镜像",
+    "see": "拖动 $z$：实轴是镜像轴；$z̄$ 关于实轴对称，$z z̄=|z|²$。",
+    "avoid": "共轭只改变虚部符号，和取倒数不是一回事。",
+    "hint": {
+      "engine": "argand",
+      "params": {
+        "mode": "point",
+        "r": 1.7,
+        "theta": 60,
+        "showConj": true
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "r",
+          "label": "|z|",
+          "min": 0.5,
+          "max": 2.4,
+          "step": 0.1,
+          "value": 1.7
+        },
+        {
+          "type": "range",
+          "key": "theta",
+          "label": "arg z(度)",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 60
+        },
+        {
+          "type": "check",
+          "key": "showConj",
+          "label": "显示共轭",
+          "value": true
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "1(1)"
+      },
+      {
+        "paper": "a1920",
+        "no": "1(1)"
+      }
+    ]
+  },
+  {
+    "id": "g40",
+    "ch": 1,
+    "kind": "复数",
+    "title": "旋转：乘以 i 的几何",
+    "see": "拖动辐角：模不变，绕原点旋转；$i$ 对应 90°。",
+    "avoid": "乘法不是加法；模相乘、辐角相加。",
+    "hint": {
+      "engine": "argand",
+      "params": {
+        "mode": "point",
+        "r": 1.5,
+        "theta": 0,
+        "showConj": false
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "r",
+          "label": "|z|",
+          "min": 0.5,
+          "max": 2.4,
+          "step": 0.1,
+          "value": 1.5
+        },
+        {
+          "type": "range",
+          "key": "theta",
+          "label": "arg z(度)",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "value": 0
+        },
+        {
+          "type": "check",
+          "key": "showConj",
+          "label": "显示共轭",
+          "value": false
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "1(1)"
+      }
+    ]
+  },
+  {
+    "id": "g41",
+    "ch": 6,
+    "kind": "奇点",
+    "title": "e^(1/z) 的 2D 域着色",
+    "see": "靠近 0 时颜色急剧旋转；$|f|$ 也不稳定——本性奇点。",
+    "avoid": "0 不是极点，也不是可去奇点。",
+    "hint": {
+      "engine": "domain",
+      "params": {
+        "fn": "e1z",
+        "zoom": 2.8
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "zoom",
+          "label": "视野 R",
+          "min": 1.5,
+          "max": 4.5,
+          "step": 0.1,
+          "value": 2.8
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "1(5)"
+      }
+    ]
+  },
+  {
+    "id": "g42",
+    "ch": 6,
+    "kind": "围道",
+    "title": "R=0.8：奇点在圈外",
+    "see": "半径小于 1，±1 两个奇点都在圈外；闭路积分为 0。",
+    "avoid": "不是所有围道内都有奇点；先看半径与奇点距离。",
+    "hint": {
+      "engine": "contour",
+      "params": {
+        "R": 0.8
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "R",
+          "label": "围道半径 R",
+          "min": 0.5,
+          "max": 3,
+          "step": 0.1,
+          "value": 0.8
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "2(2)"
+      }
+    ]
+  },
+  {
+    "id": "g43",
+    "ch": 6,
+    "kind": "围道",
+    "title": "R=1.2：奇点进入围道",
+    "see": "半径大于 1，±1 进入；闭路积分开始非零。",
+    "avoid": "奇点在边界/内部要看清；积分只算内部。",
+    "hint": {
+      "engine": "contour",
+      "params": {
+        "R": 1.2
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "R",
+          "label": "围道半径 R",
+          "min": 0.5,
+          "max": 3,
+          "step": 0.1,
+          "value": 1.2
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "2(2)"
+      }
+    ]
+  },
+  {
+    "id": "g44",
+    "ch": 6,
+    "kind": "围道",
+    "title": "单位圆：从 0 开始采样",
+    "see": "$z=e^{iθ}$；拖动 θ 看边界点。",
+    "avoid": "只取 $|z|<1$ 的极点；重根判阶。",
+    "hint": {
+      "engine": "unitcircle",
+      "params": {
+        "inside": -0.5,
+        "outside": -2,
+        "theta": 0
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "theta",
+          "label": "θ（度）",
+          "min": 0,
+          "max": 360,
+          "step": 10,
+          "value": 0
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "2(4)"
+      }
+    ]
+  },
+  {
+    "id": "g45",
+    "ch": 6,
+    "kind": "围道",
+    "title": "上半圆 R=3：更大半径",
+    "see": "半径变大，更多奇点可能进入；半圆弧贡献也要估计。",
+    "avoid": "实轴极点要绕行；Jordan 引理看指数衰减。",
+    "hint": {
+      "engine": "residue",
+      "params": {
+        "R": 3
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "R",
+          "label": "围道半径 R",
+          "min": 0.5,
+          "max": 3.2,
+          "step": 0.1,
+          "value": 3
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2425",
+        "no": "2(3)"
+      }
+    ]
+  },
+  {
+    "id": "g46",
+    "ch": 6,
+    "kind": "辐角",
+    "title": "Rouché：绕数随 R 变化",
+    "see": "拖 R：像绕原点的圈数改变；绕数=零点数−极点数。",
+    "avoid": "零点按重数；边界不能过零点/极点。",
+    "hint": {
+      "engine": "winding",
+      "params": {
+        "R": 1.4
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "R",
+          "label": "围道半径 R",
+          "min": 0.5,
+          "max": 1.6,
+          "step": 0.1,
+          "value": 1.4
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "1(6)"
+      }
+    ]
+  },
+  {
+    "id": "g47",
+    "ch": 5,
+    "kind": "级数",
+    "title": "Laurent 环域：半径变化",
+    "see": "内圆/外圆之间才是 Laurent 环域；拖半径看展开区域。",
+    "avoid": "中心不同，环域不同；主部决定奇点。",
+    "hint": {
+      "engine": "annulus",
+      "params": {
+        "R": 2.2
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "R",
+          "label": "虚线半径 r",
+          "min": 0.3,
+          "max": 2.8,
+          "step": 0.1,
+          "value": 2.2
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2425",
+        "no": "2(1)"
+      }
+    ]
+  },
+  {
+    "id": "g48",
+    "ch": 4,
+    "kind": "解析/调和",
+    "title": "调和函数：梯度箭头",
+    "see": "梯度指向增长方向，与等值线垂直；$u,v$ 等值线正交。",
+    "avoid": "调和是必要条件；有洞时共轭可能多值。",
+    "hint": {
+      "engine": "harmonic",
+      "params": {
+        "showV": false,
+        "showGrad": true
+      },
+      "controls": [
+        {
+          "type": "check",
+          "key": "showV",
+          "label": "显示 v 等值线",
+          "value": false
+        },
+        {
+          "type": "check",
+          "key": "showGrad",
+          "label": "显示梯度箭头",
+          "value": true
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2425",
+        "no": "1(4)"
+      }
+    ]
+  },
+  {
+    "id": "g49",
+    "ch": 9,
+    "kind": "拉氏",
+    "title": "Laplace：更晚的时刻",
+    "see": "拖 t 看时域波形演化；极点位置决定增长/振荡。",
+    "avoid": "初值项符号；延迟项别漏。",
+    "hint": {
+      "engine": "laplace",
+      "params": {
+        "t": 5
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "t",
+          "label": "时间 t",
+          "min": 0,
+          "max": 12.5,
+          "step": 0.2,
+          "value": 5
+        }
+      ]
+    },
+    "examples": [
+      {
+        "paper": "a2526",
+        "no": "3(3)"
+      }
+    ]
+  },
+  {
+    "id": "g50",
+    "ch": 7,
+    "kind": "特殊函数",
+    "title": "Γ 函数：正半轴采样",
+    "see": "拖 x 看 Γ/1Γ 曲线；x→0+ 时 Γ 爆炸。",
+    "avoid": "A 卷近年少考；不要把 Γ 和 ln 混。",
+    "hint": {
+      "engine": "gamma",
+      "params": {
+        "x": 2.5
+      },
+      "controls": [
+        {
+          "type": "range",
+          "key": "x",
+          "label": "x",
+          "min": -3.5,
+          "max": 5,
+          "step": 0.1,
+          "value": 2.5
+        }
+      ]
+    },
+    "examples": []
   }
 ];
