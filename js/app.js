@@ -11,7 +11,7 @@ var COURSES = {
   complex: {name:'复变函数', chapters:['复数与平面点集','解析函数','复变函数的积分','调和函数','解析函数的级数展开','留数及其应用','解析开拓与Γ函数','保形变换','拉普拉斯变换']},
   mech: {name:'理论力学', chapters:['拉格朗日方程','拉格朗日方程的应用','哈密顿力学','刚体']}
 };
-var TYPE_NAME = {choice:'选择', judge:'判断', discrimination:'辨析'};
+var TYPE_NAME = {choice:'选择', judge:'判断', discrimination:'辨析', paper:'A卷自评'};
 var state = load();
 var session = null;
 var setup = {course:'all', chapter:'all', type:'all', diff:'all', mode:'smart'};
@@ -25,6 +25,16 @@ var importMode = 'replace';
 var workedIdx = 0;
 var THEMES = [{id:'aurora',name:'极光'},{id:'ember',name:'琥珀'},{id:'violet',name:'紫电'},{id:'mint',name:'薄荷'}];
 var currentTheme = 'aurora';
+var MODES = [{id:'light',name:'白日'},{id:'dark',name:'深夜'}];
+var currentMode = 'light';
+function applyMode(id, announce){
+  var found = MODES.filter(function(t){ return t.id === id; })[0] || MODES[0];
+  currentMode = found.id;
+  document.body.setAttribute('data-mode', found.id);
+  try { localStorage.setItem('exam_quiz_mode', found.id); } catch(e){}
+  var b = $('#modeBtn'); if (b) b.textContent = '[' + found.name + ']';
+  if (announce) toast('已切换到：' + found.name);
+}
 function applyTheme(id, announce){
   var found = THEMES.filter(function(t){ return t.id === id; })[0] || THEMES[0];
   currentTheme = found.id;
@@ -162,6 +172,42 @@ function setConfidence(solid){
   }
 }
 function qById(id){ for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i]; return null; }
+function allReviewItems(){
+  var out = BANK.map(function(q){ return Object.assign({}, q, {kind:'small', q:q.q}); });
+  (window.PAST_PAPERS || []).forEach(function(p){
+    (p.questions || []).forEach(function(q){
+      out.push({id:q.id, kind:'paper', course:'complex', ch:q.ch, type:'paper', topic:q.topic || '', q:q.question || '', no:q.no || '', paperId:p.id, paperTitle:p.title || p.id});
+    });
+  });
+  return out;
+}
+function setAQuestionMark(id, mark){
+  if (!id) return;
+  var now = Date.now();
+  var r = state.records[id];
+  if (!mark) {
+    if (r) { delete r.aMark; if (!r.r && !r.w) delete state.records[id]; }
+    save(); return;
+  }
+  if (!r) r = state.records[id] = {firstAt:now, r:0, w:0, streak:0, last:null, dueAt:null, fragile:false};
+  r.aMark = mark; r.lastAt = now;
+  if (mark === 'known') { r.last = 'right'; r.fragile = false; r.dueAt = null; if (!r.r) r.r = 1; r.streak = Math.max(r.streak || 0, 1); }
+  else if (mark === 'shaky') { r.last = 'right'; r.fragile = true; r.dueAt = now + DAY; r.streak = 0; if (!r.r) r.r = 1; }
+  else if (mark === 'wrong') { r.last = 'wrong'; r.fragile = false; r.dueAt = now + 2 * DAY; r.w = (r.w || 0) + 1; r.streak = 0; }
+  save();
+}
+function migratePaperMarks(map){
+  if (!map) return;
+  Object.keys(map).forEach(function(id){
+    var r = state.records[id];
+    if (!r || !r.aMark) setAQuestionMark(id, map[id]);
+  });
+}
+function openSmallQuestion(id){
+  var q = qById(id); if (!q) return;
+  closeVisualHint(); closeInlineHint(); switchView('practice');
+  startSession([q], {config:null, dueCount:0, dueIds:[], title:'同章小题', mode:'single'});
+}
 function chapterQuestions(course, ch){
   return BANK.filter(function(q){ return (course === 'all' || q.course === course) && (ch === 'all' || q.ch === Number(ch)); });
 }
@@ -565,19 +611,22 @@ function renderModalList(list){
 }
 function closeModal(){ $('#modal').hidden = true; }
 function renderWrong(){
-  var wrong = BANK.filter(function(q){ return isWrong(q.id); });
+  var allItems = allReviewItems();
+  var wrong = allItems.filter(function(q){ return isWrong(q.id); });
   wrong.sort(function(a,b){ var ra=state.records[a.id]||{}, rb=state.records[b.id]||{}; return (ra.dueAt||0)-(rb.dueAt||0); });
-  var shaky = BANK.filter(function(q){ return isShaky(q.id); });
+  var shaky = allItems.filter(function(q){ return isShaky(q.id); });
   shaky.sort(function(a,b){ var ra=state.records[a.id]||{}, rb=state.records[b.id]||{}; return (ra.dueAt||0)-(rb.dueAt||0); });
   var due = wrong.filter(function(q){ return isDue(q.id); }).length;
   var dueShaky = shaky.filter(function(q){ return isDue(q.id); }).length;
-  $('#wrongSummary').innerHTML = '当前错题 <b class="bad">' + wrong.length + '</b> 道（到期 ' + due + '），半熟 <b class="yellow">' + shaky.length + '</b> 道（到期 ' + dueShaky + '）。规则：答错 2 天后自动混入；半熟 1 天后混入；标记“真会”后移出半熟。';
+  $('#wrongSummary').innerHTML = '当前错题 <b class="bad">' + wrong.length + '</b> 道（到期 ' + due + '），半熟 <b class="yellow">' + shaky.length + '</b> 道（到期 ' + dueShaky + '）。规则：小题答错 2 天后自动混入；半熟 1 天后混入；A 卷自评“错/半熟”也并入这里。<span class="dim"> A 卷题点[看真题]进入；小题点[练这题]。</span>';
   var body = '';
   wrong.forEach(function(q){
     var r = state.records[q.id] || {};
     var dueTxt = isDue(q.id) ? '<b>已到期</b>' : ('下次 ' + (r.dueAt ? new Date(r.dueAt).toLocaleDateString() : '--'));
     var courseName = q.course === 'complex' ? '复变' : '理力';
-    body += '<div class="wrong-item"><div class="wi-main"><div class="wi-q">' + esc(q.q) + '</div><div class="wi-meta">' + courseName + ' 第' + q.ch + '章 · ' + TYPE_NAME[q.type] + ' · 错 ' + (r.w || 1) + ' 次 · ' + dueTxt + '</div></div><div class="wi-go"><button class="mini" data-id="' + q.id + '">[练这题]</button></div></div>';
+    var meta = q.kind === 'paper' ? ('A 卷 · ' + esc(q.paperTitle) + ' · ' + esc(q.no) + ' · A卷自评') : (courseName + ' 第' + q.ch + '章 · ' + TYPE_NAME[q.type] + ' · 错 ' + (r.w || 1) + ' 次');
+    var go = q.kind === 'paper' ? '<button class="mini" data-kind="paper" data-paper="' + esc(q.paperId) + '" data-no="' + esc(q.no) + '">[看真题]</button>' : '<button class="mini" data-id="' + q.id + '">[练这题]</button>';
+    body += '<div class="wrong-item"><div class="wi-main"><div class="wi-q">' + esc(q.q) + '</div><div class="wi-meta">' + meta + ' · ' + dueTxt + '</div></div><div class="wi-go">' + go + '</div></div>';
   });
   if (!wrong.length) body = '<div class="panel dim">错题本是空的。答错的题会自动进来。</div>';
   $('#wrongList').innerHTML = body;
@@ -586,11 +635,16 @@ function renderWrong(){
     var r = state.records[q.id] || {};
     var dueTxt = isDue(q.id) ? '<b>已到期</b>' : ('下次 ' + (r.dueAt ? new Date(r.dueAt).toLocaleDateString() : '--'));
     var courseName = q.course === 'complex' ? '复变' : '理力';
-    sb += '<div class="wrong-item"><div class="wi-main"><div class="wi-q">' + esc(q.q) + '</div><div class="wi-meta">' + courseName + ' 第' + q.ch + '章 · ' + TYPE_NAME[q.type] + ' · 答对 ' + (r.r || 1) + ' 次 · 半熟 · ' + dueTxt + '</div></div><div class="wi-go"><button class="mini" data-id="' + q.id + '">[练这题]</button></div></div>';
+    var meta = q.kind === 'paper' ? ('A 卷 · ' + esc(q.paperTitle) + ' · ' + esc(q.no) + ' · A卷自评') : (courseName + ' 第' + q.ch + '章 · ' + TYPE_NAME[q.type] + ' · 答对 ' + (r.r || 1) + ' 次 · 半熟');
+    var go = q.kind === 'paper' ? '<button class="mini" data-kind="paper" data-paper="' + esc(q.paperId) + '" data-no="' + esc(q.no) + '">[看真题]</button>' : '<button class="mini" data-id="' + q.id + '">[练这题]</button>';
+    sb += '<div class="wrong-item"><div class="wi-main"><div class="wi-q">' + esc(q.q) + '</div><div class="wi-meta">' + meta + ' · ' + dueTxt + '</div></div><div class="wi-go">' + go + '</div></div>';
   });
   if (!shaky.length) sb = '<div class="panel dim">还没有半熟题。答对后如果觉得是蒙的，在反馈里点“有点蒙/猜的”就会进入这里。</div>';
   var sh = $('#shakyList'); if (sh) sh.innerHTML = sb;
-  $$('#wrongList .mini, #shakyList .mini').forEach(function(b){ b.addEventListener('click', function(){ var q = qById(b.dataset.id); if (q) { switchView('practice'); startSession([q], {config:null, dueCount:0, dueIds:[], title:(isShaky(q.id) ? '半熟单练' : '错题单练'), mode:'single'}); } }); });
+  $$('#wrongList .mini, #shakyList .mini').forEach(function(b){ b.addEventListener('click', function(){
+    if (b.dataset.kind === 'paper') { if (window.openPaperQuestion) window.openPaperQuestion(b.dataset.paper, b.dataset.no); return; }
+    var q = qById(b.dataset.id); if (q) { switchView('practice'); startSession([q], {config:null, dueCount:0, dueIds:[], title:(isShaky(q.id) ? '半熟单练' : '错题单练'), mode:'single'}); }
+  }); });
 }
 function renderSeedInfo(){
   var el = $('#seedInfo'); if (!el) return;
@@ -601,11 +655,14 @@ function renderSeedInfo(){
 function renderStats(){
   renderSeedInfo();
   updateVisualCoverage();
-  var answered = Object.keys(state.records).length;
+  var answered = BANK.filter(function(q){ return !!state.records[q.id]; }).length;
   var master = BANK.filter(function(q){ return isMastered(q.id); }).length;
-  var wrong = BANK.filter(function(q){ return isWrong(q.id); }).length;
-  var due = BANK.filter(function(q){ return isDue(q.id); }).length;
-  var shaky = BANK.filter(function(q){ return isShaky(q.id); }).length;
+  var allItems = allReviewItems();
+  var wrong = allItems.filter(function(q){ return isWrong(q.id); }).length;
+  var due = allItems.filter(function(q){ return isDue(q.id); }).length;
+  var shaky = allItems.filter(function(q){ return isShaky(q.id); }).length;
+  var aItems = allItems.filter(function(q){ return q.kind === 'paper'; });
+  var aMarked = aItems.filter(function(q){ return !!(state.records[q.id] && state.records[q.id].aMark); }).length;
   var fav = BANK.filter(function(q){ return isFav(q.id); }).length;
   var overall = aggregate(BANK);
   var accTxt = overall.acc === null ? '--' : overall.acc + '%';
@@ -614,7 +671,8 @@ function renderStats(){
     '<div class="stat"><div class="k">已练 / 已掌握</div><div class="v">' + answered + '<small>/ ' + master + '</small></div></div>' +
     '<div class="stat"><div class="k">错题 / 到期</div><div class="v">' + wrong + '<small>/ ' + due + '</small></div></div>' +
     '<div class="stat"><div class="k">收藏 / 线索</div><div class="v">' + fav + '<small>/ ' + (state.stats.hints || 0) + '</small></div></div>' +
-    '<div class="stat"><div class="k">半熟 / 真会</div><div class="v">' + shaky + '<small>题</small></div></div>';
+    '<div class="stat"><div class="k">半熟 / 真会</div><div class="v">' + shaky + '<small>题</small></div></div>' +
+    '<div class="stat"><div class="k">A卷自评</div><div class="v">' + aMarked + '<small>/ ' + aItems.length + '</small></div></div>';
   var h = '';
   ['complex','mech'].forEach(function(course){
     var c = COURSES[course];
@@ -923,6 +981,7 @@ function selectNode(id){
 function resetAll(){
   if (!confirm('确定重置全部刷题进度、错题本和统计吗？')) return;
   state = {records:{}, stats:{answered:0, correct:0, days:{}, hints:0}, favorites:{}};
+  try { localStorage.removeItem('EXAM_QUIZ_PAPER_MARKS'); } catch(e){}
   save();
   var modal = $('#modal'); if (modal) modal.hidden = true;
   switchView('home');
@@ -1190,8 +1249,11 @@ function updateVisualCoverage(){
 }
 function init(){
   try { currentTheme = localStorage.getItem('exam_quiz_theme') || 'aurora'; } catch(e) { currentTheme = 'aurora'; }
+  try { currentMode = localStorage.getItem('exam_quiz_mode') || 'light'; } catch(e) { currentMode = 'light'; }
   applyTheme(currentTheme, false);
+  applyMode(currentMode, false);
   var themeBtn = $('#themeBtn'); if (themeBtn) themeBtn.addEventListener('click', function(){ var i = 0; THEMES.forEach(function(t, k){ if (t.id === currentTheme) i = k; }); applyTheme(THEMES[(i + 1) % THEMES.length].id, true); });
+  var modeBtn = $('#modeBtn'); if (modeBtn) modeBtn.addEventListener('click', function(){ applyMode(currentMode === 'light' ? 'dark' : 'light', true); });
   if (!BANK.length) {
     $('#homeStats').innerHTML = '<div class="panel small bad">题库未加载：请检查 data/questions.js</div>';
   }
@@ -1208,6 +1270,8 @@ function init(){
   $('#btnQuit').addEventListener('click', function(){ if (!session) { switchView('home'); return; } if (confirm('退出本次练习？已作答记录会保存。')) finishSession(false); });
   $('#btnWrongAll').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'wrong', title:'错题重练'}); });
   $('#btnShakyAll').addEventListener('click', function(){ startConfig({course:'all', chapter:'all', type:'all', diff:'all', mode:'shaky', title:'半熟重练'}); });
+  var bpw = $('#btnPaperWrong'); if (bpw) bpw.addEventListener('click', function(){ if (window.openPaperReview) window.openPaperReview('wrong'); });
+  var bps = $('#btnPaperShaky'); if (bps) bps.addEventListener('click', function(){ if (window.openPaperReview) window.openPaperReview('shaky'); });
   $('#btnVisualHint').addEventListener('click', openVisualHint);
   var bi = $('#btnInlineHint'); if (bi) bi.addEventListener('click', function(){ if ($('#inlineHint').hidden) openInlineHint(); else closeInlineHint(); });
   var ic = $('#inlineClose'); if (ic) ic.addEventListener('click', closeInlineHint);
@@ -1242,6 +1306,6 @@ function init(){
   renderTop();
 }
 window.openPaperHint = openPaperHint;
-window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, renderWorked:renderWorked, openWorked:openWorked, openVisualHint:openVisualHint, openInlineHint:openInlineHint, hideInlineHint:hideInlineHint, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById };
+window.__EXAM_QUIZ__ = { get state(){return state;}, get session(){return session;}, buildQueue:buildQueue, startConfig:startConfig, startSession:startSession, recordAnswer:recordAnswer, switchView:switchView, renderWrong:renderWrong, renderStats:renderStats, renderVisual:renderVisual, renderWorked:renderWorked, openWorked:openWorked, openVisualHint:openVisualHint, openInlineHint:openInlineHint, hideInlineHint:hideInlineHint, importProgress:importProgress, mergeStates:mergeStates, isFav:isFav, toggleFav:toggleFav, qById:qById, allReviewItems:allReviewItems, setAQuestionMark:setAQuestionMark, migratePaperMarks:migratePaperMarks, openSmallQuestion:openSmallQuestion, toast:toast };
 document.addEventListener('DOMContentLoaded', init);
 })();
