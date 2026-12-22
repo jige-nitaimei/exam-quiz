@@ -1248,6 +1248,14 @@ function updateVisualCoverage(){
   el.textContent = '图解入口：复变 ' + covered + '/' + complex.length + ' 题 · ' + coveredTopics + '/' + totalTopics + ' 个小类（规则绑定）· ' + Object.keys(engines).length + ' 类引擎 · ' + Object.keys(types).length + '/3 题型；理力 0/' + mech.length + '（本轮先不做）';
 }
 function init(){
+  var initView = 'home';
+  try {
+    var params = new URLSearchParams(location.search);
+    var pc = params.get('course');
+    if (pc === 'complex' || pc === 'mech') setup.course = pc;
+    var pv = params.get('view');
+    if (['home','practice','graph','visual','worked','papers','types','gallery','formula','wrong','stats'].indexOf(pv) >= 0) initView = pv;
+  } catch (e) {}
   try { currentTheme = localStorage.getItem('exam_quiz_theme') || 'aurora'; } catch(e) { currentTheme = 'aurora'; }
   try { currentMode = localStorage.getItem('exam_quiz_mode') || 'light'; } catch(e) { currentMode = 'light'; }
   applyTheme(currentTheme, false);
@@ -1302,7 +1310,7 @@ function init(){
   initVisual();
   initWorked();
   if (window.initPapers) window.initPapers();
-  switchView('home');
+  switchView(initView);
   renderTop();
 }
 window.openPaperHint = openPaperHint;
