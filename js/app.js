@@ -1255,6 +1255,8 @@ function init(){
     if (pc === 'complex' || pc === 'mech') setup.course = pc;
     var pv = params.get('view');
     if (['home','practice','graph','visual','worked','papers','types','gallery','formula','wrong','stats'].indexOf(pv) >= 0) initView = pv;
+    var pch = params.get('ch');
+    if (pch && pch !== 'all') { var chn = parseInt(pch,10); if (chn >= 1 && chn <= 9) setup.chapter = chn; }
   } catch (e) {}
   try { currentTheme = localStorage.getItem('exam_quiz_theme') || 'aurora'; } catch(e) { currentTheme = 'aurora'; }
   try { currentMode = localStorage.getItem('exam_quiz_mode') || 'light'; } catch(e) { currentMode = 'light'; }
